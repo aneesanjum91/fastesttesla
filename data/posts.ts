@@ -304,11 +304,14 @@ newsTabs["Super Cars"] = [
   listTab(reviewLead[3], "/images/bmw-chrome.jpg"),
 ];
 
+// Videos tab as on the template: LA Auto Show + Race Rewind big, then BMW i8, BMW Vision, Highspeed Driving, Rolls Royce in the list
+const rewindPost: Post = { slug: "race-rewind-homestead", title: "Race Rewind: Homestead \u2013 Miami 2017", cat: "Auto News", date: "May 28, 2017", hue: 120, excerpt: ex };
+const visionPost = trendingMore.concat(reviewLead, racingLead, newsLead).find((x) => x.slug === "bmw-vision-next-100") ?? { slug: "bmw-vision-next-100", title: "BMW Vision Next 100 \u2013 interior Exterior and Drive", cat: "Auto News", date: "Jan 27, 2017", hue: 30, excerpt: ex };
 newsTabs["Videos"] = [
   bigTab({ ...laShow, sub: "Videos" }, "/images/la-ferrari.jpg", "Sed ut pervspiciatis unde omnis iste natus error sit..."),
-  bigTab({ ...trendingMore[0], video: true }, "/images/bmw-i8.jpg", "Sed ut pervspiciatis unde omnis iste natus error sit..."),
-  listTab({ ...newsLead[2], video: true }, "/images/f1-red-small.jpg"),
-  listTab({ ...newsLead[3], video: true }, "/images/alfa-sq.jpg"),
-  listTab({ ...newsLead[4], video: true }, "/images/orange-girl-small.jpg"),
-  listTab({ ...newsLead[5], video: true }, "/images/brown-vision-small.jpg"),
+  bigTab({ ...rewindPost, sub: "Auto" }, "/images/nascar.jpg", "Sed ut pervspiciatis unde omnis iste natus error sit..."),
+  listTab(trendingMore[0], "/images/bmw-i8.jpg"),
+  listTab(visionPost, "/images/brown-vision-small.jpg"),
+  listTab(trendingMore[1], "/images/alfa-sq.jpg"),
+  listTab(trendingMore[2], "/images/rolls-sq.jpg"),
 ];

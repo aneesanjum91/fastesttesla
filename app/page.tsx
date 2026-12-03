@@ -9,6 +9,7 @@ import Link from "next/link";
 import FeatureSlider from "@/components/FeatureSlider";
 import { bg } from "@/components/bg";
 import StickyAside from "@/components/StickyAside";
+import AdSlot from "@/components/AdSlot";
 
 export default function Home() {
   const reviews = posts.filter((p) => p.score);
@@ -20,7 +21,7 @@ export default function Home() {
     <>
       <Hero posts={heroPosts} />
       <div className="wrap main m1">
-        <img className="adl adimg" src="/images/ad-mag2car.jpg" alt="Mag2Car - Find your car today! Get the best price now!" />
+        <AdSlot id="left-skyscraper" variant="side" src="/images/ad-mag2car.jpg" alt="Mag2Car - Find your car today! Get the best price now!" />
         <div className="mcol">
           <article className="big" style={bg(feat)}>
             <div className="big-copy">
@@ -59,7 +60,7 @@ export default function Home() {
       <div className="wrap main m2">
         <div className="mcol">
           <ReviewBlock title="Review" posts={reviewLead} tabs={["Audi", "BMW", "Ferrari", "Ford"]} more={["Honda", "Lamborghini", "Mercedes"]} filler={reviewFiller} />
-          <img className="adwide" src="/images/ad-magwp-wide.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
+          <AdSlot id="between-review-racing" variant="wide" src="/images/ad-magwp-wide.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
           <RacingBlock posts={racingLead} tabs={["F1", "NASCAR", "Rallying"]} tabData={racingTabs} />
           <Feed posts={posts} lead={feedLead} page2={feedPage2} page3={feedPage3} page4={feedPage4} page5={feedPage5} />
         </div>

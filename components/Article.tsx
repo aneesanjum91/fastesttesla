@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AdSlot from "./AdSlot";
 import type { ReactNode } from "react";
 import StickyAside from "./StickyAside";
 import FeatureSlider from "./FeatureSlider";
@@ -234,7 +235,7 @@ export default function Article({ post, a }: { post: Post; a: ArticleData }) {
         </article>
 
         <StickyAside>
-          <img className="adbox art-ad" src="/images/ad-magwp-box.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
+          <AdSlot id="article-sidebar-box" variant="box" className="art-ad" src="/images/ad-magwp-box.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
           <div className="bh art-bh"><h3>Must Read</h3></div>
           <div className="art-fs"><FeatureSlider posts={artSlides} /></div>
           {mustRead.map((p) => (

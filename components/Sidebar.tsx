@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { sq } from "./bg";
 import PopularSlider from "./PopularSlider";
+import AdSlot from "./AdSlot";
 import type { Post } from "@/data/posts";
 
 export default function Sidebar({ posts }: { posts: Post[] }) {
@@ -15,7 +16,7 @@ export default function Sidebar({ posts }: { posts: Post[] }) {
         <a className="soc gp" href="#"><i className="si">G+</i><span>Google +</span><b>3678 Subscribes</b></a>
         <a className="soc yt" href="#"><i className="si">▶</i><span>YouTube</span><b>754 Subscribes</b></a>
       </div>
-      <img className="adbox" src="/images/ad-magwp-box.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
+      <AdSlot id="sidebar-box" variant="box" src="/images/ad-magwp-box.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
       <div className="sbox">
         <h3><span>Popular posts</span></h3>
         <PopularSlider posts={slides} />

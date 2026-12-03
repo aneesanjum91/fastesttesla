@@ -196,7 +196,7 @@ articles["mercedes-amg-gt-c-roadster"] = {
 
 // Racing tab: two video stories, three picture stories
 articles["lamborghini-ugr-402"] = vstory(T.lambo, news("Racing"), band("tfbXK20tJnU", dummy));
-articles["race-rewind-homestead"] = vstory(T.rewind, news("Racing"), band("M2cE7Xrkn0s", dummy));
+articles["race-rewind-homestead"] = vstory(T.rewind, news("Racing"), band("yerTSDJtJmM", dummy));
 const pic = (t: Teaser, crumb: string, hero: string, heroAlt: string, prev: Teaser, next: Teaser, related: Teaser[]): Article => ({
   ...articles["form-is-temporary"], crumbs: news(crumb), hero, heroAlt, prev, next, related,
 });
@@ -340,7 +340,7 @@ fit("lamborghini-ugr-402", {
 
 // Race Rewind: centred headline over a wide player, Schumacher before / X-raid after, LA show + Mercedes + BMW i8 related
 fit("race-rewind-homestead", {
-  video: { id: "M2cE7Xrkn0s", layout: "center", excerpt: "", items: [] },
+  video: { id: "yerTSDJtJmM", layout: "center", excerpt: "", items: [] },
   prev: T.schu, next: T.xraid, related: [laT, mercT, T.bmw],
 });
 
@@ -401,7 +401,7 @@ articles["charging-network-growth"] = pic(chargeT, "Auto News", "/images/bmw-i8.
 // Video stories: the LA Auto Show strip lists the other videos, without itself
 articles["la-auto-show-2017"] = vstory(
   laT, news("Videos"),
-  { id: "ggROOCxcZZI", layout: "band", excerpt: dummy, items: stripAll.filter((x) => x.slug !== "la-auto-show-2017").slice(0, 5) },
+  { id: "2nfxop1QBq8", layout: "band", excerpt: dummy, items: stripAll.filter((x) => x.slug !== "la-auto-show-2017").slice(0, 5) },
 );
 articles["plaid-launch-run"] = vstory(
   plaidT, news("Auto News"),
