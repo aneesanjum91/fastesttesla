@@ -1,0 +1,138 @@
+/* Fastest Tesla admin theme: looks like the reference dashboards (sidebar menu, Overview cards, clean tables). */
+
+:root {
+  --ft-blue: #2563eb;
+  --ft-blue-hover: #1d4fd8;
+  --ft-accent: #ff4d00;
+  --ft-radius: 10px;
+}
+
+/* ---------- primary buttons ---------- */
+.btn--style-primary {
+  background: var(--ft-blue) !important;
+  border-color: var(--ft-blue) !important;
+  color: #fff !important;
+  &:hover { background: var(--ft-blue-hover) !important; border-color: var(--ft-blue-hover) !important; }
+}
+.btn--style-primary * { color: #fff !important; }
+.btn--style-primary svg .stroke { stroke: #fff !important; }
+.btn--style-primary svg .fill { fill: #fff !important; }
+.pill--style-success { background: rgba(34, 197, 94, 0.16) !important; color: #16a34a !important; }
+
+/* ---------- brand ---------- */
+.ft-logo {
+  display: inline-block;
+  font-family: 'Archivo Narrow', 'Roboto', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 0.2px;
+  color: var(--theme-text);
+  white-space: nowrap;
+  i { font-style: italic; color: var(--ft-accent); margin-right: 2px; }
+  &--sm { font-size: 17px; }
+}
+.ft-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 5px;
+  background: var(--ft-accent); color: #fff; font: 800 9px/1 'Archivo Narrow', system-ui, sans-serif; font-style: italic;
+}
+
+/* ---------- sidebar ---------- */
+.nav {
+  background: var(--theme-elevation-50);
+  border-right: 1px solid var(--theme-elevation-100);
+}
+.nav__link {
+  border-radius: 8px;
+  padding: 7px 12px;
+  margin: 1px 0;
+  color: var(--theme-elevation-800);
+  &:hover { background: var(--theme-elevation-100); }
+}
+.nav__link.active, .nav a.active, .nav a[aria-current='page'], .nav__link--active {
+  background: var(--ft-blue) !important;
+  color: #fff !important;
+  .nav__link-label, span { color: #fff !important; }
+}
+.nav-group__toggle { font-size: 13px; opacity: 0.7; }
+.ft-viewsite {
+  display: block;
+  margin-top: 18px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--theme-elevation-100);
+  color: var(--theme-elevation-700);
+  font-size: 13px;
+  text-decoration: none;
+  &:hover { color: var(--ft-blue); }
+}
+
+/* ---------- Overview page ---------- */
+.ft-dash {
+  max-width: 1100px;
+  padding: 8px 0 40px;
+  &__head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 22px;
+    h1 { margin: 0 0 4px; font-size: 26px; }
+    p { margin: 0; color: var(--theme-elevation-600); font-size: 14px; }
+  }
+  &__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  &__stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px;
+    @media (max-width: 900px) { grid-template-columns: repeat(2, 1fr); }
+  }
+}
+.ft-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 36px; padding: 0 16px; border-radius: 8px; font-size: 14px; font-weight: 600;
+  text-decoration: none; color: var(--theme-text);
+  background: var(--theme-elevation-100); border: 1px solid var(--theme-elevation-150);
+  &:hover { background: var(--theme-elevation-150); }
+  &--primary { background: var(--ft-blue); border-color: var(--ft-blue); color: #fff; &:hover { background: var(--ft-blue-hover); } }
+}
+.ft-card {
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-100);
+  border-radius: var(--ft-radius);
+  padding: 16px 18px;
+  > span { display: block; font-size: 13px; color: var(--theme-elevation-600); margin-bottom: 6px; }
+  b { font-size: 28px; font-weight: 700; }
+  &--table { padding: 0; overflow: hidden; }
+  &__bar {
+    display: flex; align-items: center; justify-content: space-between; padding: 14px 18px;
+    h2 { margin: 0; font-size: 17px; }
+    a { font-size: 13px; color: var(--ft-blue); text-decoration: none; }
+  }
+}
+.ft-table {
+  width: 100%; border-collapse: collapse; font-size: 14px;
+  th, td { text-align: left; padding: 12px 18px; border-top: 1px solid var(--theme-elevation-100); vertical-align: middle; }
+  th { font-size: 12px; font-weight: 600; color: var(--theme-elevation-600); }
+  .r { text-align: right; }
+  td a { color: var(--theme-text); font-weight: 600; text-decoration: none; display: block; &:hover { color: var(--ft-blue); } }
+  td small { display: block; color: var(--theme-elevation-500); margin-top: 2px; font-size: 12px; }
+}
+.ft-empty { color: var(--theme-elevation-600); text-align: center !important; padding: 28px 18px !important; }
+.ft-pill {
+  display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--theme-elevation-150); color: var(--theme-elevation-700);
+  &--ok { background: var(--ft-blue); color: #fff; }
+}
+
+/* ---------- lists & edit screens ---------- */
+.collection-list .table table { border-collapse: separate; }
+.collection-list .table th { font-size: 12px; color: var(--theme-elevation-600); }
+.doc-controls { border-bottom: 1px solid var(--theme-elevation-100); }
+.collection-edit__sidebar-wrap, .document-fields__sidebar-wrap { border-left: 1px solid var(--theme-elevation-100); }
+
+/* ---------- sidebar top: brand + Dashboard link ---------- */
+.ft-navtop {
+  margin: 4px 0 14px;
+  &__brand { display: block; padding: 6px 12px 14px; text-decoration: none; }
+  &__link {
+    display: block; padding: 7px 12px; border-radius: 8px; text-decoration: none;
+    color: var(--theme-elevation-800); font-size: 14px;
+    &:hover { background: var(--theme-elevation-100); }
+    &--on, &--on:hover { background: var(--ft-blue); color: #fff; }
+  }
+}

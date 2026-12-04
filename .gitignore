@@ -1,0 +1,44 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# secrets: NEVER push these
+.env
+.env.local
+.env.*.local
+.env.production
+
+# Next.js build output
+.next/
+out/
+build/
+next-env.d.ts
+
+# Payload
+media/
+.payload/
+payload-types.d.ts.bak
+
+# local databases (old SQLite setup)
+*.db
+*.db-journal
+*.sqlite
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# OS / editor files
+.DS_Store
+.vscode/
+.idea/
+
+# misc
+*.pem
+*.tsbuildinfo
+coverage/
+*.zip
+*.mov

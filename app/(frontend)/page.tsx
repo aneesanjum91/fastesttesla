@@ -1,0 +1,92 @@
+import Hero from "@/components/Hero";
+import { ReviewBlock, RacingBlock } from "@/components/Blocks";
+import Sidebar from "@/components/Sidebar";
+import Feed from "@/components/Feed";
+import NewsBlock from "@/components/NewsBlock";
+import VideosBlock from "@/components/VideosBlock";
+import { posts, heroPosts, bigPost, trioPosts, laShow, mercedesInterior, trendingMore, newsLead, videoLead, reviewLead, feedLead, feedPage2, feedPage3, feedPage4, feedPage5, racingLead, popularLead, newsTabs, racingTabs, reviewFiller, featSlides } from "@/data/posts";
+import Link from "next/link";
+import FeatureSlider from "@/components/FeatureSlider";
+import { bg } from "@/components/bg";
+import StickyAside from "@/components/StickyAside";
+import AdSlot from "@/components/AdSlot";
+import { getCmsPosts } from "@/lib/cms";
+import type { Post } from "@/data/posts";
+
+// Always read the latest posts from the database, so a post published in the CMS shows up straight away.
+export const dynamic = "force-dynamic";
+
+// CMS posts first, then the demo content; same story never twice
+const merge = (cms: Post[], rest: Post[], n?: number) => {
+  const seen = new Set<string>();
+  const all = [...cms, ...rest].filter((x) => !seen.has(x.slug) && !!seen.add(x.slug));
+  return n ? all.slice(0, n) : all;
+};
+
+export default async function Home() {
+  const cms = await getCmsPosts();
+  // Only posts ticked "Featured" in the CMS take a slot in the designed hero slider and Trending list,
+  // so the original demo layout stays exactly as designed unless an editor chooses otherwise.
+  const featured = cms.filter((x) => x.featured);
+  const allP = merge(cms, posts);
+  const hero = merge(featured, heroPosts, 4) as typeof heroPosts;
+  const newsL = merge(cms, newsLead, 6);
+  const feedL = merge(cms, feedLead, feedLead.length);
+  const tabs = Object.fromEntries(
+    Object.entries(newsTabs).map(([k, v]) => [k, merge(cms.filter((x) => (k === "Videos" ? x.video : x.cat === k)), v, 6)])
+  );
+  const feat = bigPost;
+  const trio = trioPosts;
+  const trending = merge(featured.slice(0, 2), [laShow, mercedesInterior, ...trendingMore], 5);
+  return (
+    <>
+      <Hero posts={hero} />
+      <div className="wrap main m1">
+        <AdSlot id="left-skyscraper" variant="side" src="/images/ad-mag2car.jpg" alt="Mag2Car - Find your car today! Get the best price now!" />
+        <div className="mcol">
+          <article className="big" style={bg(feat)}>
+            <div className="big-copy">
+              <span className="htag">{feat.cat}</span>
+              <div className="hmeta">By <b>{feat.author}</b> - {feat.date}</div>
+              <h2><Link href={`/post/${feat.slug}`}>{feat.title}</Link></h2>
+            </div>
+          </article>
+          <div className="trio">
+            {trio.map((p) => (
+              <article key={p.slug}>
+                <Link href={`/post/${p.slug}`} className="thumb" style={bg(p)} aria-label={p.title} />
+                <small><b>{p.cat}</b> - {p.date}</small>
+                <h4><Link href={`/post/${p.slug}`}>{p.title}</Link></h4>
+              </article>
+            ))}
+          </div>
+          <NewsBlock id="news" title="Auto News" posts={allP} lead={newsL} tabData={tabs} />
+        </div>
+        <StickyAside>
+          <FeatureSlider posts={featSlides} />
+          <div className="trend">
+            <h3><span>Trending</span></h3>
+            <ol>
+              {trending.map((p, k) => (
+                <li key={p.slug}>
+                  <span className="num">{k + 1}</span>
+                  <div><small><b>{p.cat}</b> - {p.date}</small><Link href={`/post/${p.slug}`}>{p.title}</Link></div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </StickyAside>
+      </div>
+      <VideosBlock posts={allP} lead={videoLead} />
+      <div className="wrap main m2">
+        <div className="mcol">
+          <ReviewBlock title="Review" posts={reviewLead} tabs={["Audi", "BMW", "Ferrari", "Ford"]} more={["Honda", "Lamborghini", "Mercedes"]} filler={reviewFiller} />
+          <AdSlot id="between-review-racing" variant="wide" src="/images/ad-magwp-wide.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
+          <RacingBlock posts={racingLead} tabs={["F1", "NASCAR", "Rallying"]} tabData={racingTabs} />
+          <Feed posts={allP} lead={feedL} page2={feedPage2} page3={feedPage3} page4={feedPage4} page5={feedPage5} />
+        </div>
+        <StickyAside><Sidebar posts={popularLead} /></StickyAside>
+      </div>
+    </>
+  );
+}
