@@ -1,8 +1,9 @@
 import type { CollectionConfig, FieldHook } from 'payload'
 import { isEditor, isStaff } from '../lib/access'
 
-// Must match the category tabs used on the site (components/NewsBlock.tsx etc.)
-export const CATEGORIES = ['Auto News', 'Car Deals', 'Classic Cars', 'Racing', 'Review', 'Showcase', 'Super Cars', 'Videos'] as const
+// The category tree (main categories + child categories) lives in lib/categories.ts
+import { ALL_CATEGORY_NAMES } from '../lib/categories'
+export const CATEGORIES = ALL_CATEGORY_NAMES
 
 const slugify = (s: string) =>
   s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
@@ -21,6 +22,7 @@ export const Posts: CollectionConfig = {
     description: 'Create, edit, schedule, and publish your content.',
     defaultColumns: ['title', '_status', 'author', 'views', 'publishedAt'],
     listSearchableFields: ['title', 'slug', 'author'],
+    components: { views: { list: { Component: '/components/admin/ListRedirect#PostsList' } } },
   },
   // Draft / Publish buttons. Only published posts are shown on the website.
   versions: { drafts: true },
@@ -44,22 +46,42 @@ export const Posts: CollectionConfig = {
     },
     {
       name: 'category',
-      type: 'select',
+      type: 'text',
       required: true,
-      defaultValue: 'Auto News',
-      options: [...CATEGORIES],
-      admin: { position: 'sidebar' },
+      defaultValue: 'Breaking News',
+      admin: {
+        position: 'sidebar',
+        description: 'Pick a child category (e.g. Tesla Models › Model 3), or a main category.',
+        components: { Field: '/components/admin/CategoryField#default' },
+      },
+      // the name must exist in Dashboard -> Categories
+      validate: async (value: string | null | undefined, { req }: { req: any }) => {
+        if (!value) return 'Choose a category'
+        const r = await req.payload.find({ collection: 'categories', where: { name: { equals: value } }, limit: 1, depth: 0, overrideAccess: true })
+        return r.docs.length ? true : `"${value}" is not a category. Create it in Dashboard → Categories first.`
+      },
     },
     { name: 'author', type: 'text', defaultValue: 'Staff Writer', admin: { position: 'sidebar' } },
     {
       name: 'featured',
       type: 'checkbox',
-      label: 'Featured (show in Hero slider + Trending)',
+      label: 'Show on homepage (Hero slider, Trending, Auto News, Recently News)',
       defaultValue: false,
       admin: {
         position: 'sidebar',
-        description: 'Tick this to put the post in the big hero slider and the Trending list. Unticked posts still appear in Auto News and Recently News.',
+        description: 'Tick this to put the post at the top of the homepage blocks (the oldest story in each block rolls off). Unticked posts keep the homepage exactly as in the template and are still live at /post/<slug>.',
       },
+    },
+    {
+      name: 'adOverrides',
+      type: 'array',
+      labels: { singular: 'Ad override', plural: 'Ad overrides' },
+      admin: { hidden: true, description: 'Managed in Dashboard -> Ads Manager -> Article Page.' },
+      fields: [
+        { name: 'slotId', type: 'text', required: true },
+        { name: 'enabled', type: 'checkbox', defaultValue: true },
+        { name: 'snippet', type: 'textarea' },
+      ],
     },
     { name: 'views', type: 'number', defaultValue: 0, min: 0, admin: { position: 'sidebar', description: 'Shown in the dashboard totals.' } },
     {

@@ -9,7 +9,8 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
-    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts"
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts",
+    "import:existing": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/import-existing.ts"
   },
   "dependencies": {
     "@payloadcms/db-mongodb": "3.94.2",

@@ -3,7 +3,7 @@ import { hasRole, isAdmin } from '../lib/access'
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  admin: { group: 'Menu', useAsTitle: 'email', defaultColumns: ['email', 'name', 'roles'] },
+  admin: { group: 'Menu', useAsTitle: 'email', defaultColumns: ['email', 'name', 'roles'], components: { views: { list: { Component: '/components/admin/ListRedirect#UsersList' } } } },
   auth: { useAPIKey: true },
   access: {
     read: ({ req: { user } }) => !!user,

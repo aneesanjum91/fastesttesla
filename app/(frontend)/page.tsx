@@ -4,7 +4,7 @@ import Sidebar from "@/components/Sidebar";
 import Feed from "@/components/Feed";
 import NewsBlock from "@/components/NewsBlock";
 import VideosBlock from "@/components/VideosBlock";
-import { posts, heroPosts, bigPost, trioPosts, laShow, mercedesInterior, trendingMore, newsLead, videoLead, reviewLead, feedLead, feedPage2, feedPage3, feedPage4, feedPage5, racingLead, popularLead, newsTabs, racingTabs, reviewFiller, featSlides } from "@/data/posts";
+import { posts, heroPosts, bigPost, trioPosts, laShow, mercedesInterior, trendingMore, newsLead, videoLead, reviewLead, feedLead, feedPage2, feedPage3, feedPage4, feedPage5, racingLead, popularLead, newsTabs, latestTesla, racingTabs, reviewFiller, featSlides } from "@/data/posts";
 import Link from "next/link";
 import FeatureSlider from "@/components/FeatureSlider";
 import { bg } from "@/components/bg";
@@ -12,6 +12,7 @@ import StickyAside from "@/components/StickyAside";
 import AdSlot from "@/components/AdSlot";
 import { getCmsPosts } from "@/lib/cms";
 import type { Post } from "@/data/posts";
+import { parentOf } from "@/lib/categories";
 
 // Always read the latest posts from the database, so a post published in the CMS shows up straight away.
 export const dynamic = "force-dynamic";
@@ -23,23 +24,31 @@ const merge = (cms: Post[], rest: Post[], n?: number) => {
   return n ? all.slice(0, n) : all;
 };
 
+// The homepage keeps the template layout. Only posts ticked "Show on homepage" (featured) take the top slot of a block;
+// the oldest story of that block rolls off, so every block keeps exactly the same number of items as the template.
+const addFront = (cms: Post[], rest: Post[]) => {
+  const have = new Set(rest.map((x) => x.slug));
+  return [...cms.filter((x) => !have.has(x.slug)), ...rest].slice(0, rest.length);
+};
+
 export default async function Home() {
   const cms = await getCmsPosts();
   // Only posts ticked "Featured" in the CMS take a slot in the designed hero slider and Trending list,
   // so the original demo layout stays exactly as designed unless an editor chooses otherwise.
   const featured = cms.filter((x) => x.featured);
-  const allP = merge(cms, posts);
+  const allP = merge(featured, posts);
   const hero = merge(featured, heroPosts, 4) as typeof heroPosts;
-  const newsL = merge(cms, newsLead, 6);
-  const feedL = merge(cms, feedLead, feedLead.length);
+  const newsL = addFront(featured.slice(0, 2), latestTesla);
+  const feedL = addFront(featured.slice(0, 3), feedLead);
   const tabs = Object.fromEntries(
-    Object.entries(newsTabs).map(([k, v]) => [k, merge(cms.filter((x) => (k === "Videos" ? x.video : x.cat === k)), v, 6)])
+    Object.entries(newsTabs).map(([k, v]) => [k, addFront(featured.filter((x) => parentOf(x.cat)?.name === k).slice(0, 2), v)])
   );
   const feat = bigPost;
   const trio = trioPosts;
   const trending = merge(featured.slice(0, 2), [laShow, mercedesInterior, ...trendingMore], 5);
   return (
     <>
+      <div className="wrap"><AdSlot id="top-leaderboard" variant="wide" src="/images/ad-magwp-wide.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" /></div>
       <Hero posts={hero} />
       <div className="wrap main m1">
         <AdSlot id="left-skyscraper" variant="side" src="/images/ad-mag2car.jpg" alt="Mag2Car - Find your car today! Get the best price now!" />
@@ -60,10 +69,14 @@ export default async function Home() {
               </article>
             ))}
           </div>
-          <NewsBlock id="news" title="Auto News" posts={allP} lead={newsL} tabData={tabs} />
+          <AdSlot id="home-native-1" variant="native" src="/images/ads/sample-native.png" alt="Sponsored" />
+          <AdSlot id="between-sections-banner" variant="wide" src="/images/ads/sample-728x90.png" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
+          <NewsBlock id="news" title="Latest News" posts={allP} lead={newsL} tabData={tabs} />
+          <AdSlot id="home-native-2" variant="native" src="/images/ads/sample-native.png" alt="Sponsored" />
         </div>
         <StickyAside>
           <FeatureSlider posts={featSlides} />
+          <AdSlot id="home-native-3" variant="native" src="/images/ads/sample-native.png" alt="Sponsored" className="ad-aside" />
           <div className="trend">
             <h3><span>Trending</span></h3>
             <ol>
@@ -78,15 +91,23 @@ export default async function Home() {
         </StickyAside>
       </div>
       <VideosBlock posts={allP} lead={videoLead} />
+      <div className="wrap"><AdSlot id="home-native-x" variant="native" src="/images/ads/sample-native.png" alt="Sponsored" /></div>
       <div className="wrap main m2">
         <div className="mcol">
-          <ReviewBlock title="Review" posts={reviewLead} tabs={["Audi", "BMW", "Ferrari", "Ford"]} more={["Honda", "Lamborghini", "Mercedes"]} filler={reviewFiller} />
+          <ReviewBlock title="Review" posts={reviewLead} tabs={["Audi", "BMW", "Ferrari", "Ford"]} more={["Honda", "Lamborghini", "Mercedes"]} filler={reviewFiller}
+            ad={<AdSlot id="section-g-overlay" variant="box" className="ad-review" src="/images/ads/sample-380x480.png" alt="Sponsored" />} />
           <AdSlot id="between-review-racing" variant="wide" src="/images/ad-magwp-wide.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
           <RacingBlock posts={racingLead} tabs={["F1", "NASCAR", "Rallying"]} tabData={racingTabs} />
-          <Feed posts={allP} lead={feedL} page2={feedPage2} page3={feedPage3} page4={feedPage4} page5={feedPage5} />
+          <AdSlot id="home-native-4" variant="native" src="/images/ads/sample-native.png" alt="Sponsored" />
+          <Feed posts={posts} lead={feedL} page2={feedPage2} page3={feedPage3} page4={feedPage4} page5={feedPage5} />
+          <AdSlot id="home-native-5" variant="native" src="/images/ads/sample-native.png" alt="Sponsored" />
         </div>
-        <StickyAside><Sidebar posts={popularLead} /></StickyAside>
+        <StickyAside>
+          <AdSlot id="sidebar-sticky" variant="box" className="ad-aside" src="/images/ads/sample-300x600.png" alt="News & Magazine WordPress theme" />
+          <Sidebar posts={popularLead} />
+        </StickyAside>
       </div>
+      <AdSlot id="sticky-footer" variant="sticky" src="/images/ad-magwp-wide.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
     </>
   );
 }

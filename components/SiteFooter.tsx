@@ -2,11 +2,12 @@ import Link from "next/link";
 import { sq } from "./bg";
 import NewsletterForm from "./NewsletterForm";
 import { laShow, mercedesInterior, trendingMore } from "@/data/posts";
+import type { Parent } from "@/lib/categories";
 
 const links = [["All", "/"], ["Apps", "/"], ["Business", "/"], ["Resources", "/"], ["Hi-Tech", "/"], ["About Us", "/#about"]];
-const cats: [string, number][] = [["Audi", 7], ["Auto News", 13], ["BMW", 7]];
 
-export default function SiteFooter() {
+export default function SiteFooter({ tree }: { tree: Parent[] }) {
+  const cats: [string, string][] = tree.map((c) => [c.name, c.slug]);
   return (
     <footer className="sf">
       <div className="sf-top">
@@ -40,12 +41,12 @@ export default function SiteFooter() {
         </div>
         <div>
           <h5><span>Popular</span> category</h5>
-          <ul className="sf-cat">{cats.map(([c, n]) => <li key={c}><span>{c}</span><span>({n})</span></li>)}</ul>
+          <ul className="sf-cat">{cats.map(([c, slug]) => <li key={c}><Link href={`/category/${slug}`}>{c}</Link></li>)}</ul>
         </div>
       </div>
       <div className="sf-bar wrap">
         <span className="logo">Fastest <span>Tesla</span></span>
-        <nav><Link href="/#news">News</Link><Link href="/#reviews">Reviews</Link><Link href="/#racing">Racing</Link></nav>
+        <nav><Link href="/#news">News</Link><Link href="/category/tesla-models">Models</Link><Link href="/category/charging-battery-tech">Charging</Link></nav>
       </div>
       </div>
     </footer>

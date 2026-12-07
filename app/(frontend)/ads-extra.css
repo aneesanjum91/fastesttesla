@@ -1,0 +1,9 @@
+/* extra ad positions: homepage overlay + aside spacing */
+.ad-aside{margin:0 0 24px}
+/* Section G: the ad card at the top of the Expert Reviews left column, with its own close button (like the template) */
+.rleft .ad-review{margin:0 0 30px}
+.rleft .ad-review .ad-in{border-radius:8px;overflow:visible}
+.rleft .ad-review .ad-creative,.rleft .ad-review img{width:100%;height:auto;border-radius:8px}
+/* sharper ads: no stretching, no smoothing blur */
+.ad-in img,.ad-creative{image-rendering:auto;object-fit:contain!important;background:#fff}
+.ad-sized .ad img,.ad-sized .ad-creative{object-fit:cover!important}

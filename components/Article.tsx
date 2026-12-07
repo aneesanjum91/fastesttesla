@@ -154,6 +154,8 @@ export default function Article({ post, a }: { post: Post; a: ArticleData }) {
         </nav>
       )}
 
+      <div className="wrap"><AdSlot id="article-top-leaderboard" variant="wide" postSlug={post.slug} src="/images/ads/sample-728x90.png" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" /></div>
+
       <div className={(a.video && a.video.layout !== "inline") || a.gallery ? "wrap main art-main art-main-v" : "wrap main art-main"}>
         <article className="mcol">
           {!a.gallery && (!a.video || a.video.layout === "inline") && (
@@ -177,7 +179,14 @@ export default function Article({ post, a }: { post: Post; a: ArticleData }) {
           <div className="art-grid">
             <ShareBar className="share" />
             <div className="art-body">
-              {a.body.map(render)}
+              {a.body.flatMap((b, k) => {
+                const out = [render(b, k)];
+                // "in-article" ad: right after the 2nd paragraph of the story
+                if ((b.t === "p" || b.t === "lead") && a.body.slice(0, k + 1).filter((x) => x.t === "p" || x.t === "lead").length === 2)
+                  out.push(<AdSlot key="ad-in" id="article-in-content" variant="wide" postSlug={post.slug} src="/images/ads/sample-728x90.png" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" className="art-inline-ad" />);
+                return out;
+              })}
+              <AdSlot id="article-after-content" variant="wide" postSlug={post.slug} src="/images/ads/sample-728x90.png" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" className="art-inline-ad" />
               <div className="art-clear" />
               <div className="atags"><b>Tags:</b>{a.tags.map((t) => <Link key={t} href="/#news">#{t}</Link>)}</div>
               <Shadow className="aauth">
@@ -235,7 +244,7 @@ export default function Article({ post, a }: { post: Post; a: ArticleData }) {
         </article>
 
         <StickyAside>
-          <AdSlot id="article-sidebar-box" variant="box" className="art-ad" src="/images/ad-magwp-box.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
+          <AdSlot id="article-sidebar-box" variant="box" postSlug={post.slug} className="art-ad" src="/images/ad-magwp-box.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
           <div className="bh art-bh"><h3>Must Read</h3></div>
           <div className="art-fs"><FeatureSlider posts={artSlides} /></div>
           {mustRead.map((p) => (
@@ -249,6 +258,7 @@ export default function Article({ post, a }: { post: Post; a: ArticleData }) {
           ))}
         </StickyAside>
       </div>
+      <AdSlot id="article-sticky-footer" variant="sticky" postSlug={post.slug} src="/images/ads/sample-970x90.png" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
     </div>
   );
 }

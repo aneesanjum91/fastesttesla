@@ -1,21 +1,38 @@
-import { CATEGORIES } from '@/collections/Posts'
-import { allPosts, requireUser, slugify } from '@/lib/dash'
+import { allPosts, getP, requireUser } from '@/lib/dash'
+import { hasRole } from '@/lib/access'
 import { PageHead } from '@/components/dash/ui'
-import DataTable from '@/components/dash/DataTable'
+import CategoriesTable, { type CatRow } from '@/components/dash/CategoriesTable'
+import { deleteCategories, saveCategory } from '../../actions'
 
-const COLORS = ['#e67e22', '#8e6e53', '#2c3e50', '#27ae60', '#3498db', '#9b59b6', '#e74c3c', '#16a085']
 export default async function Categories() {
-  const { payload } = await requireUser()
-  const docs = await allPosts(payload)
-  const rows = CATEGORIES.map((name, i) => ({ id: name, name, slug: slugify(name), color: COLORS[i % COLORS.length], posts: docs.filter((d) => d.category === name).length, parent: '—' }))
+  const { payload, user } = await requireUser()
+  const [cats, posts] = await Promise.all([
+    (await getP()).find({ collection: 'categories', limit: 500, pagination: false, depth: 0, sort: 'order' }),
+    allPosts(payload),
+  ])
+  const docs = cats.docs as any[]
+  const pid = (d: any) => (d.parent && typeof d.parent === 'object' ? d.parent.id : d.parent) || null
+  const byName = new Map<string, number>()
+  for (const p of posts) byName.set(p.category, (byName.get(p.category) || 0) + 1)
+  const own = (d: any) => byName.get(d.name) || 0
+
+  // Only the main categories are listed here. Child categories are not shown as rows.
+  // A main category's post count includes the posts of its child categories.
+  const mains = docs.filter((d) => !pid(d))
+  const rows: CatRow[] = mains.map((d) => {
+    const kids = docs.filter((c) => pid(c) === d.id)
+    return {
+      id: String(d.id), name: d.name, slug: d.slug, color: d.color || '#3498db', parentId: null,
+      parent: '—', description: d.description || '',
+      posts: own(d) + kids.reduce((n, c) => n + own(c), 0),
+      hasChildren: kids.length > 0, subs: kids.length,
+    }
+  })
+  const parents = mains.map((d) => ({ id: String(d.id), name: d.name }))
   return (
     <>
-      <PageHead title="Categories" sub="Organize content with optional hierarchy.">
-        <button className="d-btn d-btn--primary" disabled title="The category list is defined in collections/Posts.ts (CATEGORIES)">+ New Category</button>
-      </PageHead>
-      <DataTable noun="rows" placeholder="Search categories by name" toast={`${rows.length} records loaded successfully`}
-        cols={[{ key: 'name', label: 'Name' }, { key: 'slug', label: 'Slug' }, { key: 'color', label: 'Color', type: 'color', sort: false }, { key: 'posts', label: 'Posts', type: 'num' }, { key: 'parent', label: 'Parent', sort: false }]}
-        rows={rows} />
+      <PageHead title="Categories" sub="Main categories of the website." />
+      <CategoriesTable rows={rows} parents={parents} canEdit={hasRole(user, 'admin', 'editor')} save={saveCategory} remove={deleteCategories} />
     </>
   )
 }

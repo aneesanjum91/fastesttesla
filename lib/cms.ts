@@ -1,16 +1,21 @@
 import "server-only";
+import fs from "node:fs";
+import path from "node:path";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import type { Post as CmsPost, Media } from "@/payload-types";
 import type { Post } from "@/data/posts";
 import type { Article, Block, Teaser } from "@/data/articles";
+import { CATEGORY_TREE, parentIn, type Parent } from "@/lib/categories";
 
 // ---------------------------------------------------------------------------
 // Reads posts that were written in the CMS (saved in the database) and converts
 // them into the Post / Article shapes the site's components already understand.
 // ---------------------------------------------------------------------------
 
-const FALLBACK_IMG = "/images/art-desk-wide.jpg";
+// Car photos used when a CMS post has no Hero Image, so a card is never blank. One is picked per post (stable, by slug).
+const FALLBACKS = ["/images/bmw-i8.jpg", "/images/la-ferrari.jpg", "/images/alfa-red.jpg", "/images/art-chevy-hero.jpg", "/images/mercedes-interior.jpg"];
+const fallbackFor = (slug: string) => FALLBACKS[[...slug].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7) % FALLBACKS.length];
 
 const fmtDate = (iso?: string | null) =>
   new Date(iso ?? Date.now()).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -18,16 +23,29 @@ const fmtDate = (iso?: string | null) =>
 // stable colour for the gradient fallback when a post has no picture
 const hueOf = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 
+// Uploaded files live in ./media. If a picture is listed in the database but its file is not on this computer
+// (for example after moving to a new project folder), treat it as "no picture" so the fallback car photo shows.
+const MEDIA_DIR = path.join(process.cwd(), "media");
+const onDisk = (filename?: string | null) => {
+  try {
+    if (!fs.existsSync(MEDIA_DIR)) return true; // cloud storage / no local folder: trust the URL
+    return !filename || fs.existsSync(path.join(MEDIA_DIR, filename));
+  } catch {
+    return true;
+  }
+};
+
 const mediaUrl = (m: CmsPost["heroImage"]): { url?: string; alt?: string } => {
   if (!m || typeof m === "number") return {};
   const md = m as Media;
+  if (!onDisk(md.filename)) return {};
   return { url: md.url ?? undefined, alt: md.alt };
 };
 
 export type CmsListPost = Post & { featured?: boolean };
 
 function toPost(d: CmsPost): CmsListPost {
-  const { url } = mediaUrl(d.heroImage);
+  const url = mediaUrl(d.heroImage).url ?? fallbackFor(d.slug);
   return {
     slug: d.slug,
     title: d.title,
@@ -36,7 +54,8 @@ function toPost(d: CmsPost): CmsListPost {
     excerpt: d.excerpt,
     hue: hueOf(d.slug),
     author: d.author ?? "Staff Writer",
-    ...(url ? { image: url, thumb: url } : {}),
+    image: url,
+    thumb: url,
     ...(d.featured ? { featured: true } : {}),
     ...(d.isVideo ? { video: true } : {}),
     ...(typeof d.score === "number" ? { score: d.score } : {}),
@@ -56,12 +75,42 @@ async function find(where: Record<string, unknown>, limit: number) {
   });
 }
 
+/** The category tree saved in the database (Dashboard -> Categories). Falls back to lib/categories.ts if the DB has none or is unreachable. */
+export async function getCategoryTree(): Promise<Parent[]> {
+  try {
+    const payload = (await getPayload({ config })) as any;
+    const r = await payload.find({ collection: "categories", limit: 500, pagination: false, depth: 0, sort: "order", overrideAccess: true });
+    const docs = r.docs as { id: string; name: string; slug: string; short?: string; description?: string; order?: number; parent?: string | { id: string } | null }[];
+    const pid = (d: (typeof docs)[number]) => (d.parent && typeof d.parent === "object" ? d.parent.id : d.parent) || null;
+    const tree: Parent[] = docs
+      .filter((d) => !pid(d))
+      .map((p) => ({
+        name: p.name, slug: p.slug, short: p.short || p.name, desc: p.description ?? "",
+        children: docs.filter((c) => pid(c) === p.id).map((c) => ({ name: c.name, slug: c.slug, desc: c.description ?? "" })),
+      }));
+    return tree.length ? tree : CATEGORY_TREE;
+  } catch (e) {
+    console.error("[cms] could not load categories:", e);
+    return CATEGORY_TREE;
+  }
+}
+
 /** Newest published posts from the CMS. Never throws: if the DB is unreachable the site still renders. */
 export async function getCmsPosts(limit = 30): Promise<CmsListPost[]> {
   try {
     return (await find({}, limit)).docs.map(toPost);
   } catch (e) {
     console.error("[cms] could not load posts:", e);
+    return [];
+  }
+}
+
+/** Newest published posts of one category (e.g. "Racing"). Never throws. */
+export async function getCmsPostsByCategory(category: string | string[], limit = 60): Promise<CmsListPost[]> {
+  try {
+    return (await find({ category: { in: Array.isArray(category) ? category : [category] } }, limit)).docs.map(toPost);
+  } catch (e) {
+    console.error("[cms] could not load category:", e);
     return [];
   }
 }
@@ -119,7 +168,13 @@ function toBlocks(root: unknown): Block[] {
   return out;
 }
 
-const teaser = (p: Post): Teaser => ({ slug: p.slug, title: p.title, cat: p.cat, date: p.date, image: p.image ?? FALLBACK_IMG });
+const crumbsFor = (cat: string, tree: Parent[]): [string, string][] => {
+  const par = parentIn(tree, cat);
+  if (!par) return [["News", "/#news"]];
+  const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return par.name === cat ? [[par.name, `/category/${par.slug}`]] : [[par.name, `/category/${par.slug}`], [cat, `/category/${slug(cat)}`]];
+};
+const teaser = (p: Post): Teaser => ({ slug: p.slug, title: p.title, cat: p.cat, date: p.date, image: p.image ?? fallbackFor(p.slug) });
 
 /** One published post by slug, ready for <Article />. `extras` are static stories used to pad prev/next/related. */
 export async function getCmsArticle(slug: string, extras: Post[]): Promise<{ post: Post; article: Article } | null> {
@@ -137,12 +192,12 @@ export async function getCmsArticle(slug: string, extras: Post[]): Promise<{ pos
   const pool = [...others, ...extras.filter((x) => x.image && x.slug !== slug)];
   const { url, alt } = mediaUrl(doc.heroImage);
   const article: Article = {
-    crumbs: [["News", "/#news"], [post.cat, "/#news"]],
+    crumbs: crumbsFor(post.cat, await getCategoryTree()),
     author: post.author ?? "Staff Writer",
     avatar: "/images/avatar-paul.jpg",
     comments: 0,
     bio: `${post.author ?? "Staff Writer"} writes for Fastest Tesla.`,
-    hero: url ?? FALLBACK_IMG,
+    hero: url ?? fallbackFor(slug),
     heroAlt: alt ?? post.title,
     body: toBlocks(doc.content),
     tags: (doc.tags ?? []).map((t) => t.tag).filter(Boolean),

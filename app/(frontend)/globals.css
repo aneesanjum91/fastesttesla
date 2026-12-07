@@ -13,6 +13,7 @@ h1,h2,h3,h4{font-family:var(--cond);line-height:1.15}
 .dd{position:relative;cursor:pointer}
 .dd ul{display:none;position:absolute;top:100%;left:-12px;background:#fff;color:var(--ink);list-style:none;min-width:170px;padding:8px 0;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .dd:hover ul,.dd:focus-within ul{display:block}
+.nav.shut .dd ul{display:none!important}
 .dd li a{display:block;padding:7px 16px}.dd li a:hover{background:var(--bg);color:var(--acc)}
 .btn{background:var(--acc);color:#fff;border:0;padding:8px 16px;border-radius:6px;font:inherit;cursor:pointer}
 .burger{display:none;background:none;border:0;color:#fff;font-size:24px;cursor:pointer}
@@ -429,3 +430,90 @@ footer.sf{background:#0a0f14;color:#9aa6b1;padding:0}
 
 /* small phones: keep logo, search, login and the menu button on one line */
 @media(max-width:600px){.hdr-in{gap:10px}.logo{font-size:22px}.tools{margin-left:auto}.ico{padding-right:10px;margin-right:10px}.lg{gap:5px}}
+
+/* ---- category pages ---- */
+.cat-head{padding:34px 0 6px}
+.cat-head span{color:var(--acc);font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.cat-head h1{font-family:var(--cond);font-size:clamp(30px,5vw,46px);text-transform:uppercase;line-height:1.1}
+.cat-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:44px;align-items:start;margin:18px 0 56px}
+.cat-post{padding-bottom:30px;margin-bottom:30px;border-bottom:1px solid var(--line)}
+.cat-post:last-child{border-bottom:0}
+.cat-pic{display:block;aspect-ratio:16/9;border-radius:4px;background:linear-gradient(135deg,hsl(var(--h) 65% 42%),hsl(calc(var(--h) + 50) 60% 16%));background-size:cover;background-position:center;transition:filter .2s}
+.cat-pic:hover{filter:brightness(1.1)}
+.cat-tag{display:inline-block;margin-top:18px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:3px}
+.cat-post h2{font-family:var(--cond);font-size:clamp(24px,3vw,32px);line-height:1.2;margin:10px 0 8px}
+.cat-post h2 a:hover{color:var(--acc)}
+.cat-meta{color:var(--mut);font-size:14px}
+.cat-meta i{font-style:normal;margin:0 4px}
+.cat-post p{margin:12px 0 18px;line-height:1.65;color:var(--ink)}
+.cat-more{display:inline-block;border:1px solid var(--ink);padding:10px 18px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;transition:.2s}
+.cat-more:hover{background:var(--ink);color:#fff}
+.cat-side{position:sticky;top:90px}
+.cat-side .ad{margin-bottom:26px}
+.cat-sh{font-family:var(--cond);font-size:20px;text-transform:uppercase;margin:0 0 14px;padding-bottom:8px;border-bottom:3px solid var(--acc);display:inline-block}
+.cat-pgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.cat-pcard span{display:block;aspect-ratio:3/2;border-radius:3px;background:linear-gradient(135deg,hsl(var(--h) 65% 42%),hsl(calc(var(--h) + 50) 60% 16%));background-size:cover;background-position:center;margin-bottom:8px}
+.cat-pcard b,.cat-prow b{display:block;font-size:15px;line-height:1.3}
+.cat-pcard small,.cat-prow small{display:block;color:var(--mut);margin-top:4px;font-size:12px}
+.cat-pcard:hover b,.cat-prow:hover b{color:var(--acc)}
+.cat-plist{margin-top:10px}
+.cat-prow{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cat-prow span{flex:0 0 92px;height:70px;border-radius:3px;background:linear-gradient(135deg,hsl(var(--h) 65% 42%),hsl(calc(var(--h) + 50) 60% 16%));background-size:cover;background-position:center}
+.cat-empty{padding:30px 0;color:var(--mut)}
+@media(max-width:980px){.cat-layout{grid-template-columns:1fr}.cat-side{position:static}}
+
+/* ---- category tree: header menu, category header ---- */
+.nav>.dd{padding:0 14px;font-size:14px}
+.nav>.dd:first-child{padding-left:0;color:inherit}
+.nav>.dd:first-child>span{color:var(--acc)}
+.cat-head span a{color:inherit}.cat-head span a:hover{text-decoration:underline}
+.cat-desc{color:var(--mut);max-width:720px;margin-top:8px;line-height:1.5}
+.cat-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cat-chips a{padding:6px 14px;border:1px solid var(--line);border-radius:20px;background:#fff;font-size:13px;font-weight:600}
+.cat-chips a:hover,.cat-chips a.on{background:var(--acc);border-color:var(--acc);color:#fff}
+
+/* ---- header menu: cleaner, sportier type ---- */
+.nav>a,.nav>.dd{font-family:"Barlow Condensed","Archivo Narrow",Arial,sans-serif;font-weight:600;font-size:17px;letter-spacing:.09em;border-left:0;white-space:nowrap;flex:none}
+.nav>.dd{padding:0 15px;position:relative}
+.nav>.dd>span{display:inline-block;white-space:nowrap;padding:26px 0;transition:color .15s}
+/* the arrow is part of the same text line, so it can never drop below the heading */
+.nav>.dd>span::after{content:"";display:inline-block;vertical-align:middle;width:6px;height:6px;margin:-3px 0 0 8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.75;transition:transform .2s}
+.nav>.dd:hover>span::after,.nav>.dd:focus-within>span::after{transform:rotate(225deg) translate(-1px,-1px)}
+/* orange underline on hover */
+.nav>.dd::before{content:"";position:absolute;left:15px;right:15px;bottom:18px;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .2s}
+.nav>.dd:hover::before,.nav>.dd:focus-within::before{transform:scaleX(1)}
+.nav>.dd:hover>span,.nav>.dd:focus-within>span{color:var(--acc)}
+.nav .dd ul{top:calc(100% - 6px);left:-14px;min-width:210px;padding:10px 0;border-top:3px solid var(--acc);border-radius:0 0 8px 8px}
+.nav .dd li a{font-family:Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;font-weight:500;text-transform:none;letter-spacing:0;padding:8px 20px;transition:background .12s,color .12s,padding .12s}
+.nav .dd li:first-child a{font-weight:700;color:var(--acc)}
+.nav .dd li a:hover{padding-left:24px}
+@media(max-width:600px){.nav>.dd>span{padding:10px 0}.nav>.dd::before{display:none}}
+
+/* ---- ads: code pasted in Dashboard -> Ads Manager runs in a sandboxed frame ---- */
+.ad-frame{display:block;width:100%;border:0;background:transparent}
+.ad-wide .ad-frame{height:90px}.ad-box .ad-frame{height:300px}.ad-side .ad-frame{aspect-ratio:364/1079;height:auto}
+
+/* ---- ads: sizes per device, label, close button, native card, sticky footer ---- */
+.ad-in{position:relative}
+.ad-label{display:block;text-align:center;font:600 10px/1 Roboto,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#98a3ad;margin:0 0 5px}
+.ad-close{position:absolute;top:-2px;right:-2px;z-index:2;width:24px;height:24px;border:0;border-radius:50%;background:#1b232b;color:#fff;font:700 16px/22px Arial,sans-serif;cursor:pointer;padding:0}
+.ad-creative{display:block;width:100%;height:auto}
+.ad-sized{--w:var(--dw);--h:var(--dh)}
+@media(max-width:1024px){.ad-sized{--w:var(--tw,var(--dw));--h:var(--th,var(--dh))}}
+@media(max-width:600px){.ad-sized{--w:var(--mw,var(--tw,var(--dw)));--h:var(--mh,var(--th,var(--dh)))}}
+.ad-sized .ad-frame,.ad-sized .ad-creative,.ad-sized .ad img{display:block;width:calc(var(--w)*1px);max-width:100%;aspect-ratio:var(--w)/var(--h);height:auto;margin:0 auto;object-fit:cover}
+.ad-sized.ad-wide .ad-in,.ad-sized.ad-box .ad-in{width:auto}
+.ad-native{display:grid;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;color:inherit}
+.ad-native img{display:block;width:100%;height:auto}
+.ad-native__t{display:grid;gap:6px;padding:14px 16px}.ad-native__t small{color:#8895a1;font:600 11px/1 Roboto,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.ad-native__t b{font:600 22px/1.25 var(--cond)}.ad-native__t em{font-style:normal;color:var(--mut);line-height:1.5}
+.ad-native{margin:6px 0 30px}
+.ad-sticky{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:center;pointer-events:none;padding:0 8px env(safe-area-inset-bottom,0)}
+.ad-sticky .ad-in{pointer-events:auto;background:#fff;padding:6px 8px 4px;border-radius:8px 8px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.18);max-width:100%}
+.ad-sticky .ad-close{top:-12px;right:6px}
+
+.ad-sticky .ad-in img{display:block;max-height:90px;width:auto;max-width:100%}
+
+/* ads inside the story text */
+.art-body .art-inline-ad{margin:28px 0;clear:both}
+.art-body .art-inline-ad .ad-in{width:100%}

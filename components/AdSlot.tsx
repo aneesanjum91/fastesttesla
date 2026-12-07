@@ -1,47 +1,100 @@
 import type { CSSProperties } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
+import AdFrame from "./AdFrame";
+import { creativeHtml, isConfigured, parseSize, type AdDoc } from "@/lib/ads";
 
-// One component for every ad position on the site, so new slots in later designs are a single line.
-//   variant "side"  - tall banner in the left page margin, stays in view while its section scrolls
-//   variant "wide"  - full-width leaderboard inside the content column
-//   variant "box"   - sidebar box
-// If `src` is missing the slot still renders as a labelled placeholder, so a position is never lost.
-export type AdVariant = "side" | "wide" | "box";
+// One component for every ad position on the site. The position is set up in Dashboard -> Ads Manager:
+//   format  HTML / script code (sandboxed frame), image banner, direct video, or native feed ad
+//   sizes   per device (desktop / tablet / mobile), label "Advertisement", optional close button
+//   it counts impressions, clicks and closes
+// variants:  "side" tall banner in the left margin | "wide" leaderboard | "box" sidebar box
+//            "sticky" fixed bar at the bottom of the screen | "native" a card in a story list
+// What it shows, in order:
+//   1. nothing, if ads are off globally (Settings), the position is off (Ads Manager) or it is off for this article
+//   2. the article's own ad code (Ads Manager -> Article Page), if there is one
+//   3. the ad configured for the position
+//   4. the built-in `src` banner, or a labelled placeholder (sticky and native show nothing instead)
+export type AdVariant = "side" | "wide" | "box" | "sticky" | "native";
 
-const SIZES: Record<AdVariant, string> = { side: "364×1079", wide: "1310×161", box: "571×483" };
+const SIZES: Record<AdVariant, string> = { side: "364×1079", wide: "1310×161", box: "571×483", sticky: "", native: "" };
 
-// Hides itself when the position is switched off in the dashboard (Ads Manager) or ads are disabled globally in Settings.
-async function isOn(id: string): Promise<boolean> {
+async function adState(id: string, postSlug?: string): Promise<{ on: boolean; ad: Partial<AdDoc> | null }> {
   try {
     const payload = (await getPayload({ config })) as any;
-    const [ad, settings] = await Promise.all([
+    const [res, settings, post] = await Promise.all([
       payload.find({ collection: "ads", where: { slotId: { equals: id } }, limit: 1, depth: 0 }),
       payload.findGlobal({ slug: "site-settings", depth: 0 }),
+      postSlug
+        ? payload.find({ collection: "posts", where: { slug: { equals: postSlug } }, limit: 1, depth: 0, select: { adOverrides: true } })
+        : Promise.resolve(null),
     ]);
-    if (settings?.enableAds === false) return false;
-    return ad.docs[0]?.enabled !== false;
+    if (settings?.enableAds === false) return { on: false, ad: null };
+    const ad = res.docs[0] as (Partial<AdDoc> & { enabled?: boolean }) | undefined;
+    if (ad?.enabled === false) return { on: false, ad: null };
+    const o = post?.docs?.[0]?.adOverrides?.find((x: { slotId: string }) => x.slotId === id);
+    if (o?.enabled === false) return { on: false, ad: null };
+    if (o?.snippet?.trim()) return { on: true, ad: { ...ad, slotId: id, format: "html", snippet: o.snippet } };
+    return { on: true, ad: ad ?? null };
   } catch {
-    return true; // database problem: keep the ad visible
+    return { on: true, ad: null }; // database problem: keep the built-in ad visible
   }
 }
 
+const dims = (ad: Partial<AdDoc>) => {
+  const [d, t, m] = [parseSize(ad.sizes?.desktop), parseSize(ad.sizes?.tablet), parseSize(ad.sizes?.mobile)];
+  if (!d && !t && !m) return undefined;
+  const v: Record<string, number> = {};
+  const set = (k: string, s: [number, number] | null) => { if (s) { v[`--${k}w`] = s[0]; v[`--${k}h`] = s[1]; } };
+  set("d", d ?? t ?? m); set("t", t); set("m", m);
+  return v as CSSProperties;
+};
+
 export default async function AdSlot({
-  id, variant, src, alt, href, className = "", style,
+  id, variant, src, alt, href, className = "", style, postSlug, hideIfEmpty = false,
 }: {
-  id: string; variant: AdVariant; src?: string; alt: string; href?: string; className?: string; style?: CSSProperties;
+  id: string; variant: AdVariant; src?: string; alt: string; href?: string; className?: string; style?: CSSProperties; postSlug?: string; hideIfEmpty?: boolean;
 }) {
-  if (!(await isOn(id))) return null;
-  const body = src ? (
-    <img src={src} alt={alt} />
-  ) : (
-    <span className="ad-ph"><b>Ad slot</b><i>{id}</i><small>{SIZES[variant]}</small></span>
-  );
+  const { on, ad } = await adState(id, postSlug);
+  if (!on) return null;
+  const live = !!ad && isConfigured(ad);
+  const hideEmpty = hideIfEmpty || variant === "sticky" || variant === "native";
+  if (!live && hideEmpty && !src) return null; // no ad and no built-in banner: show nothing
+
+  let body: React.ReactNode;
+  if (live && ad) {
+    if (ad.format === "native") {
+      const n = ad.native || {};
+      body = (
+        <a className="ad-native" href={ad.clickUrl || "#"} target="_blank" rel="noopener noreferrer sponsored">
+          {n.image && <img src={n.image} alt="" />}
+          <span className="ad-native__t"><small>{n.sponsorLabel || "Sponsored"}{n.sponsorName ? ` · ${n.sponsorName}` : ""}</small><b>{n.title}</b>{n.excerpt && <em>{n.excerpt}</em>}</span>
+        </a>
+      );
+    } else if (ad.format === "html" || !ad.format) {
+      // ad code runs in a sandboxed iframe: third-party tags work, but cannot touch the site, its cookies or its login
+      const doc = `<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>html,body{margin:0;overflow:hidden;background:transparent}</style></head><body>${creativeHtml(ad)}</body></html>`;
+      body = <iframe className="ad-frame" title={alt} loading="lazy" srcDoc={doc} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" />;
+    } else if (ad.format === "video") {
+      const v = <video className="ad-creative" src={ad.mediaUrl || ""} autoPlay muted loop playsInline />;
+      body = ad.clickUrl ? <a href={ad.clickUrl} target="_blank" rel="noopener noreferrer sponsored">{v}</a> : v;
+    } else {
+      const img = <img className="ad-creative" src={ad.mediaUrl || ""} alt={alt} />;
+      body = ad.clickUrl ? <a href={ad.clickUrl} target="_blank" rel="noopener noreferrer sponsored" aria-label={alt}>{img}</a> : img;
+    }
+  } else {
+    const img = src ? <img src={src} alt={alt} /> : <span className="ad-ph"><b>Ad slot</b><i>{id}</i><small>{SIZES[variant]}</small></span>;
+    body = href ? <a href={href} target="_blank" rel="noopener noreferrer sponsored" aria-label={alt}>{img}</a> : img;
+  }
+
+  const sized = live && ad ? dims(ad) : undefined;
   return (
-    <div className={`ad ad-${variant} ${className}`.trim()} data-ad-slot={id} style={style}>
-      <div className="ad-in">
-        {href ? <a href={href} target="_blank" rel="noopener noreferrer sponsored" aria-label={alt}>{body}</a> : body}
-      </div>
-    </div>
+    <AdFrame
+      slotId={id} track={live} closable={live ? !!ad?.showClose : variant === "sticky"}
+      label={live && ad?.showLabel !== false ? ad?.labelText || "Advertisement" : undefined}
+      className={`ad ad-${variant} ${sized ? "ad-sized" : ""} ${className}`.trim()} style={{ ...style, ...sized }}
+    >
+      {body}
+    </AdFrame>
   );
 }

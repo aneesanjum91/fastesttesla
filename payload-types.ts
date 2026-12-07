@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     posts: Post;
+    categories: Category;
     media: Media;
     users: User;
     ads: Ad;
@@ -79,6 +80,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     posts: PostsSelect<false> | PostsSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     ads: AdsSelect<false> | AdsSelect<true>;
@@ -138,12 +140,26 @@ export interface Post {
    * URL: /post/<slug>. Leave empty to generate from the title.
    */
   slug: string;
-  category: 'Auto News' | 'Car Deals' | 'Classic Cars' | 'Racing' | 'Review' | 'Showcase' | 'Super Cars' | 'Videos';
+  /**
+   * Pick a child category (e.g. Tesla Models › Model 3), or a main category.
+   */
+  category: string;
   author?: string | null;
   /**
-   * Tick this to put the post in the big hero slider and the Trending list. Unticked posts still appear in Auto News and Recently News.
+   * Tick this to put the post at the top of the homepage blocks (the oldest story in each block rolls off). Unticked posts keep the homepage exactly as in the template and are still live at /post/<slug>.
    */
   featured?: boolean | null;
+  /**
+   * Managed in Dashboard -> Ads Manager -> Article Page.
+   */
+  adOverrides?:
+    | {
+        slotId: string;
+        enabled?: boolean | null;
+        snippet?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Shown in the dashboard totals.
    */
@@ -207,6 +223,39 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * The 6 main categories. Child categories (Model 3, Model Y, ...) are not listed here.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: string;
+  name: string;
+  /**
+   * URL: /category/<slug>. Leave empty to generate from the name.
+   */
+  slug: string;
+  /**
+   * Hex colour shown in the dashboard, e.g. #e67e22.
+   */
+  color?: string | null;
+  /**
+   * Leave empty for a main category.
+   */
+  parent?: (string | null) | Category;
+  /**
+   * Short name for the header menu (optional).
+   */
+  short?: string | null;
+  description?: string | null;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -249,12 +298,41 @@ export interface Ad {
   id: string;
   name: string;
   /**
-   * Must match an <AdSlot id="…"> on the site, e.g. sidebar-box.
+   * Must match an <AdSlot id="…"> on the site, e.g. sticky-footer.
    */
   slotId: string;
   page: 'homepage' | 'article' | 'category' | 'static';
   description?: string | null;
-  format?: ('html' | 'native') | null;
+  format?: ('html' | 'banner' | 'video' | 'native') | null;
+  mediaUrl?: string | null;
+  /**
+   * Where a click on the banner, video or native ad goes.
+   */
+  clickUrl?: string | null;
+  native?: {
+    title?: string | null;
+    excerpt?: string | null;
+    image?: string | null;
+    sponsorName?: string | null;
+    sponsorLabel?: string | null;
+  };
+  sizes?: {
+    desktop?: string | null;
+    tablet?: string | null;
+    mobile?: string | null;
+  };
+  showLabel?: boolean | null;
+  labelText?: string | null;
+  showClose?: boolean | null;
+  stats?: {
+    impressions?: number | null;
+    clicks?: number | null;
+    closes?: number | null;
+  };
+  /**
+   * Paste the ad tag (AdSense, GAM, a banner <a><img>, ...). Empty = position is Not Configured.
+   */
+  snippet?: string | null;
   enabled?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -286,6 +364,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'posts';
         value: string | Post;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: string | Category;
       } | null)
     | ({
         relationTo: 'media';
@@ -351,6 +433,14 @@ export interface PostsSelect<T extends boolean = true> {
   category?: T;
   author?: T;
   featured?: T;
+  adOverrides?:
+    | T
+    | {
+        slotId?: T;
+        enabled?: T;
+        snippet?: T;
+        id?: T;
+      };
   views?: T;
   publishedAt?: T;
   excerpt?: T;
@@ -367,6 +457,21 @@ export interface PostsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  color?: T;
+  parent?: T;
+  short?: T;
+  description?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -425,6 +530,35 @@ export interface AdsSelect<T extends boolean = true> {
   page?: T;
   description?: T;
   format?: T;
+  mediaUrl?: T;
+  clickUrl?: T;
+  native?:
+    | T
+    | {
+        title?: T;
+        excerpt?: T;
+        image?: T;
+        sponsorName?: T;
+        sponsorLabel?: T;
+      };
+  sizes?:
+    | T
+    | {
+        desktop?: T;
+        tablet?: T;
+        mobile?: T;
+      };
+  showLabel?: T;
+  labelText?: T;
+  showClose?: T;
+  stats?:
+    | T
+    | {
+        impressions?: T;
+        clicks?: T;
+        closes?: T;
+      };
+  snippet?: T;
   enabled?: T;
   updatedAt?: T;
   createdAt?: T;

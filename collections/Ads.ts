@@ -5,11 +5,14 @@ import { isEditor } from '../lib/access'
 export const Ads: CollectionConfig = {
   slug: 'ads',
   labels: { singular: 'Ad position', plural: 'Ad positions' },
-  admin: { group: 'Menu', useAsTitle: 'name', defaultColumns: ['name', 'page', 'enabled'] },
+  admin: {
+    group: 'Menu', useAsTitle: 'name', defaultColumns: ['name', 'page', 'enabled'],
+    components: { beforeListTable: ['/components/admin/AdsTabs#default'], views: { list: { Component: '/components/admin/ListRedirect#AdsList' } } },
+  },
   access: { read: () => true, create: isEditor, update: isEditor, delete: isEditor },
   fields: [
     { name: 'name', type: 'text', required: true },
-    { name: 'slotId', type: 'text', required: true, unique: true, admin: { description: 'Must match an <AdSlot id="…"> on the site, e.g. sidebar-box.' } },
+    { name: 'slotId', type: 'text', required: true, unique: true, admin: { description: 'Must match an <AdSlot id="…"> on the site, e.g. sticky-footer.' } },
     {
       name: 'page',
       type: 'select',
@@ -23,7 +26,54 @@ export const Ads: CollectionConfig = {
       ],
     },
     { name: 'description', type: 'text' },
-    { name: 'format', type: 'select', defaultValue: 'html', options: [{ label: 'html format', value: 'html' }, { label: 'Native Feed Ad', value: 'native' }] },
+    {
+      name: 'format',
+      type: 'select',
+      defaultValue: 'html',
+      options: [
+        { label: 'HTML / script code', value: 'html' },
+        { label: 'Image banner', value: 'banner' },
+        { label: 'Direct video', value: 'video' },
+        { label: 'Native feed ad', value: 'native' },
+      ],
+    },
+    { name: 'mediaUrl', type: 'text', label: 'Image / video URL', admin: { condition: (_: unknown, d: any) => d?.format === 'banner' || d?.format === 'video' } },
+    { name: 'clickUrl', type: 'text', label: 'Click-through URL', admin: { description: 'Where a click on the banner, video or native ad goes.' } },
+    {
+      name: 'native',
+      type: 'group',
+      label: 'Native feed ad content',
+      admin: { condition: (_: unknown, d: any) => d?.format === 'native' },
+      fields: [
+        { name: 'title', type: 'text' }, { name: 'excerpt', type: 'textarea' }, { name: 'image', type: 'text', label: 'Image URL' },
+        { name: 'sponsorName', type: 'text' }, { name: 'sponsorLabel', type: 'text', defaultValue: 'Sponsored' },
+      ],
+    },
+    {
+      name: 'sizes',
+      type: 'group',
+      label: 'Ad size per device (width x height)',
+      fields: [
+        { name: 'desktop', type: 'text', admin: { placeholder: '728x90' } },
+        { name: 'tablet', type: 'text', admin: { placeholder: '468x60' } },
+        { name: 'mobile', type: 'text', admin: { placeholder: '320x50' } },
+      ],
+    },
+    { name: 'showLabel', type: 'checkbox', defaultValue: true, label: 'Show "Advertisement" label' },
+    { name: 'labelText', type: 'text', defaultValue: 'Advertisement' },
+    { name: 'showClose', type: 'checkbox', defaultValue: false, label: 'Show a close button' },
+    {
+      name: 'stats',
+      type: 'group',
+      label: 'Statistics (filled in automatically)',
+      admin: { readOnly: true },
+      fields: [
+        { name: 'impressions', type: 'number', defaultValue: 0 },
+        { name: 'clicks', type: 'number', defaultValue: 0 },
+        { name: 'closes', type: 'number', defaultValue: 0 },
+      ],
+    },
+    { name: 'snippet', type: 'textarea', label: 'Ad code (HTML / script)', admin: { description: 'Paste the ad tag (AdSense, GAM, a banner <a><img>, ...). Empty = position is Not Configured.' } },
     { name: 'enabled', type: 'checkbox', defaultValue: true, label: 'Visible on website' },
   ],
 }

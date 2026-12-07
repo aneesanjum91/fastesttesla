@@ -3,12 +3,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { bg, sq } from "./bg";
 import type { Post } from "@/data/posts";
+import { CATEGORY_TREE, parentOf } from "@/lib/categories";
 
-const TABS = ["Auto News", "Car Deals", "Classic Cars", "Racing"];
-const MORE = ["Review", "Showcase", "Super Cars", "Videos"];
+// Tabs = the 6 main categories (key = full name, label = short name)
+const TABS = CATEGORY_TREE.slice(0, 4);
+const MORE = CATEGORY_TREE.slice(4);
 
-const match = (p: Post, key: string | null) =>
-  !key || (key === "Videos" ? !!p.video : p.cat === key);
+const match = (p: Post, key: string | null) => !key || parentOf(p.cat)?.name === key;
 
 export default function NewsBlock({ id, title, posts, lead, tabData }: { id: string; title: string; posts: Post[]; lead?: Post[]; tabData?: Record<string, Post[]> }) {
   const [t, setT] = useState<string | null>(null); // null = everything, like the demo's default view
@@ -25,13 +26,13 @@ export default function NewsBlock({ id, title, posts, lead, tabData }: { id: str
         <h3>{title}</h3>
         <div className="tabs">
           {TABS.map((x) => (
-            <button key={x} className={x === t ? "on" : ""} onClick={() => pick(x)}>{x}</button>
+            <button key={x.name} className={x.name === t ? "on" : ""} onClick={() => pick(x.name)}>{x.short}</button>
           ))}
-          <span className={MORE.includes(t ?? "") ? "more on" : "more"}>
+          <span className={MORE.some((m) => m.name === t) ? "more on" : "more"}>
             <button type="button" aria-haspopup="true">More <i className="caret" /></button>
             <ul>
               {MORE.map((x) => (
-                <li key={x}><button className={x === t ? "on" : ""} onClick={() => pick(x)}>{x}</button></li>
+                <li key={x.name}><button className={x.name === t ? "on" : ""} onClick={() => pick(x.name)}>{x.short}</button></li>
               ))}
             </ul>
           </span>

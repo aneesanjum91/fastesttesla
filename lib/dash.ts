@@ -25,7 +25,7 @@ export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-'
 export async function allPosts(payload: any) {
   const r = await payload.find({
     collection: 'posts', draft: true, limit: 1000, pagination: false, depth: 0, sort: '-publishedAt',
-    select: { title: true, slug: true, _status: true, views: true, author: true, category: true, publishedAt: true, createdAt: true },
+    select: { adOverrides: true, title: true, slug: true, _status: true, views: true, author: true, category: true, publishedAt: true, createdAt: true },
   })
   return r.docs as any[]
 }

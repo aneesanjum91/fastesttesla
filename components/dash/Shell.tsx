@@ -46,7 +46,7 @@ export default function Shell({ children, initial, email }: { children: React.Re
             {menu && (
               <div className="d-pop" onMouseLeave={() => setMenu(false)}>
                 <small>{email}</small>
-                <a href="/admin/account">Account</a><a href="/admin">Payload admin</a><a href="/admin/logout">Log out</a>
+                <a href="/admin/account">Account</a><a href="/admin/logout">Log out</a>
               </div>
             )}
           </div>

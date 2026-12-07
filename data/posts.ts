@@ -1,6 +1,9 @@
+import { stories, extraImages, templateFixes } from "./more-stories";
+import { teslaPosts } from "./tesla-posts";
+import { CATEGORY_TREE, LEGACY_CATEGORIES, SLUG_TOPIC, parentOf, topicOf } from "../lib/categories";
 export type Post = {
   slug: string; title: string; cat: string; sub?: string; date: string;
-  excerpt: string; hue: number; score?: number; video?: boolean; image?: string; thumb?: string; author?: string; brand?: string; duration?: string;
+  excerpt: string; hue: number; demo?: boolean; score?: number; video?: boolean; image?: string; thumb?: string; author?: string; brand?: string; duration?: string;
 };
 
 const ex = "Sample text for the prototype. Swap this for real article copy from your CMS or MDX files when the content is ready.";
@@ -232,7 +235,7 @@ export const feedPage5: Post[] = [
 ];
 
 export const allPosts: Post[] = [
-  ...posts, bigPost, ...trioPosts, laShow, mercedesInterior, ...trendingMore, ...newsLead, ...reviewLead,
+  ...teslaPosts, ...posts, bigPost, ...trioPosts, laShow, mercedesInterior, ...trendingMore, ...newsLead, ...reviewLead,
   ...feedLead, ...racingLead, popularLead[0], hyundai, koenigsegg, zenvo, ...reviewFiller,
 ];
 
@@ -240,24 +243,25 @@ export const allPosts: Post[] = [
 const IMG: Record<string, string> = {
   "la-auto-show-2017": "la-ferrari", "mercedes-new-interior-system": "mercedes-interior", "bmw-i8-2017-sold-out": "bmw-i8",
   "highspeed-driving-beware": "alfa-red", "rolls-royce-phantom-2018": "rolls-interior", "jaguar-xkss-reborn": "jaguar-xkss",
-  "bmw-interior-upgrade": "bmw-interior", "bentley-continental-gt-2018": "bentley-interior", "form-is-temporary": "chevy-classic",
-  "free-cars-is-here": "mercedes-grille", "blue-firelli-car": "la-ferrari", "review-speedy-formula-1": "f1-red-small",
-  "high-speed-red-car": "alfa-red", "car-or-the-girl": "orange-girl-big", "brown-car-from-the-future": "brown-vision-big",
+  "bmw-interior-upgrade": "art-bmw-interior-hero", "bentley-continental-gt-2018": "p3-bentley-interior", "form-is-temporary": "art-chevy-hero",
+  "free-cars-is-here": "mercedes-grille", "blue-firelli-car": "la-ferrari", "review-speedy-formula-1": "art-schumacher-hero",
+  "high-speed-red-car": "alfa-red", "car-or-the-girl": "orange-girl-big", "brown-car-from-the-future": "p3-brown-vision",
   "lamborghini-ugr-402": "lambo-ugr", "lamborghini-aventador-review": "lambo-yellow", "ferrari-laferrari-limited": "laferrari",
-  "audi-r8-spyder-2017": "audi-r8", "bmw-i8-blue-chrome": "bmw-chrome", "ford-ecosport-families": "ford-ecosport",
-  "mercedes-amg-gt-c-roadster": "mercedes-amg", "honda-civic-balanced-choice": "honda-small", "neuville-dominates": "hyundai-i20",
-  "x-raid-mini-buggy": "mini-buggy", "schumacher-f2001-sold": "f1-schumacher", "race-rewind-homestead": "nascar",
-  "bmw-vision-next-100": "brown-popular", "koenigsegg-agera-284": "koenigsegg-agera", "hyundai-grand-i10-fee": "hyundai-key",
+  "audi-r8-spyder-2017": "audi-r8", "bmw-i8-blue-chrome": "p4-bmw-i8-chrome", "ford-ecosport-families": "p4-ford-ecosport",
+  "mercedes-amg-gt-c-roadster": "p4-mercedes-amg", "honda-civic-balanced-choice": "p4-honda-civic", "neuville-dominates": "art-neuville-hero",
+  "x-raid-mini-buggy": "art-xraid-hero", "schumacher-f2001-sold": "art-schumacher-hero", "race-rewind-homestead": "nascar",
+  "bmw-vision-next-100": "p3-brown-vision", "koenigsegg-agera-284": "koenigsegg-agera", "hyundai-grand-i10-fee": "hyundai-key",
 };
+Object.assign(IMG, extraImages, templateFixes, Object.fromEntries(Object.entries(stories).map(([k, v]) => [k, v.img])));
 const SQ: Record<string, string> = {
   "car-or-the-girl": "orange-girl-small", "zenvo-st1-first-delivery": "orange-girl-small",
   "bmw-vision-next-100": "brown-vision-small", "brown-car-from-the-future": "brown-vision-small",
   "highspeed-driving-beware": "alfa-sq", "high-speed-red-car": "alfa-sq",
-  "schumacher-f2001-sold": "f1-red-small", "review-speedy-formula-1": "f1-red-small",
+  "schumacher-f2001-sold": "f1-red-small", "review-speedy-formula-1": "art-schumacher-hero",
   "rolls-royce-phantom-2018": "rolls-sq", "bmw-interior-upgrade": "bmw-interior-sq",
-  "lamborghini-aventador-review": "lambo-sq", "bmw-i8-blue-chrome": "bmw-chrome",
-  "ford-ecosport-families": "ford-ecosport", "honda-civic-balanced-choice": "honda-small",
-  "mercedes-amg-gt-c-roadster": "mercedes-amg",
+  "lamborghini-aventador-review": "lambo-sq", "bmw-i8-blue-chrome": "p4-bmw-i8-chrome",
+  "ford-ecosport-families": "p4-ford-ecosport", "honda-civic-balanced-choice": "p4-honda-civic",
+  "mercedes-amg-gt-c-roadster": "p4-mercedes-amg",
 };
 const lists: Post[][] = [
   allPosts, feedPage2, heroPosts, featSlides, popularLead, videoLead,
@@ -315,3 +319,26 @@ newsTabs["Videos"] = [
   listTab(trendingMore[1], "/images/alfa-sq.jpg"),
   listTab(trendingMore[2], "/images/rolls-sq.jpg"),
 ];
+
+
+// ---- New category tree ----
+// 1) Old demo stories move into the closest new category (their labels on cards change too).
+const everything: Post[] = [
+  ...allPosts, ...posts, ...feedPage2, ...heroPosts, ...featSlides, ...popularLead, ...videoLead, ...reviewFiller,
+  ...newsLead, ...reviewLead, ...feedLead, ...racingLead, ...trendingMore, ...trioPosts, bigPost, laShow, mercedesInterior,
+  ...Object.values(newsTabs).flat(), ...Object.values(racingTabs).flat(),
+];
+const starter = new Set(teslaPosts.map((x) => x.slug));
+new Set(everything).forEach((p) => {
+  p.cat = topicOf(p.slug, p.cat);
+  if (!starter.has(p.slug) && !SLUG_TOPIC[p.slug]) p.demo = true; // template filler: stays on the homepage, not in category pages
+  if (p.sub && ((LEGACY_CATEGORIES as readonly string[]).includes(p.sub) || p.sub === "Auto")) p.sub = undefined;
+});
+
+// 2) The homepage news block: one tab per main category, filled with its newest stories.
+const byDate = (a: Post, b: Post) => Date.parse(b.date) - Date.parse(a.date);
+Object.keys(newsTabs).forEach((k) => delete newsTabs[k]);
+CATEGORY_TREE.forEach((par) => {
+  newsTabs[par.name] = teslaPosts.filter((p) => parentOf(p.cat)?.name === par.name).sort(byDate).slice(0, 6);
+});
+export const latestTesla: Post[] = [...teslaPosts].sort(byDate).slice(0, 6);

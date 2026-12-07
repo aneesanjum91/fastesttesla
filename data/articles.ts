@@ -1,5 +1,11 @@
 // Full article pages. Body text is a list of blocks so the layout stays the same for every story.
 // Inline markup inside text: **bold** and [link text](https://...)
+import { allPosts as _allPosts } from "./posts";
+import { stories as _demoStories } from "./more-stories";
+import { teslaStories as _teslaStories } from "./tesla-posts";
+import { parentOf as _parentOf } from "../lib/categories";
+const _stories = { ..._demoStories, ..._teslaStories };
+
 export type Block =
   | { t: "lead" | "p" | "h2" | "h3"; text: string }
   | { t: "quote"; text: string; by: string }
@@ -411,3 +417,49 @@ articles["plaid-launch-run"] = vstory(
 fit("la-auto-show-2017", { tags: ["Video"], prev: T.bmw, next: mercT, related: [mercT, T.bmw, T.hspeed] });
 fit("plaid-launch-run", { tags: ["Video"], prev: otaT, next: chargeT, related: [mercT, T.bmw, T.hspeed] });
 articles["over-the-air-update"] = pic(otaT, "Auto News", "/images/mercedes-interior.jpg", "Car interior with a large central screen", chargeT, plaidT, [mercT, T.bmw, T.hspeed]);
+
+
+// ---- Full pages for the stories that only had the placeholder page (text lives in data/more-stories.ts) ----
+{
+  const slugOf = (c: string) => c.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const CATS = ["Auto News", "Car Deals", "Classic Cars", "Racing", "Review", "Showcase", "Super Cars", "Videos"];
+  const uniq = new Map(_allPosts.map((x) => [x.slug, x]));
+  const all = [...uniq.values()];
+  const tz = (q: (typeof all)[number]): Teaser => ({ slug: q.slug, title: q.title, cat: q.cat, date: q.date, image: q.image ?? "/images/bmw-i8.jpg" });
+  for (const [slug, st] of Object.entries(_stories)) {
+    const me = uniq.get(slug);
+    if (!me || articles[slug]) continue;
+    const grp = _parentOf(me.cat)?.name;
+    const same = all.filter((x) => (grp ? _parentOf(x.cat)?.name === grp : x.cat === me.cat) && x.image);
+    const i = same.findIndex((x) => x.slug === slug);
+    const prev = same[(i - 1 + same.length) % same.length];
+    const next = same[(i + 1) % same.length];
+    const related = all.filter((x) => x.slug !== slug && x.slug !== prev.slug && x.slug !== next.slug && x.image).slice(0, 3);
+    articles[slug] = {
+      crumbs: [["News", "/#news"], [me.cat, `/category/${slugOf(me.cat)}`]], // fixed below
+      author: "Paul Smith", avatar: "/images/avatar-paul.jpg", comments: 0,
+      bio: "Paul writes about electric cars, racing and the people who build them.",
+      hero: `/images/${st.img}.jpg`, heroAlt: me.title,
+      body: [
+        { t: "lead", text: st.lead },
+        { t: "p", text: st.p1 },
+        { t: "h2", text: st.h },
+        { t: "ul", items: st.items },
+        { t: "p", text: st.p2 },
+        { t: "newsletter", title: "Sign up to our newsletter!" },
+      ],
+      tags: st.tags,
+      prev: tz(prev), next: tz(next), related: related.map(tz),
+    };
+  }
+  // breadcrumbs of every story: Main category > Child category
+  for (const [slug, a] of Object.entries(articles)) {
+    const me = uniq.get(slug);
+    const par = me && _parentOf(me.cat);
+    if (me && par) {
+      a.crumbs = (par.name === me.cat
+        ? [[par.name, `/category/${par.slug}`]]
+        : [[par.name, `/category/${par.slug}`], [me.cat, `/category/${slugOf(me.cat)}`]]) as [string, string][];
+    }
+  }
+}

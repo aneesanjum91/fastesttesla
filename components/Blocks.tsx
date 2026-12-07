@@ -1,5 +1,5 @@
 "use client";
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { bg, sq } from "./bg";
 import type { Post } from "@/data/posts";
@@ -36,7 +36,8 @@ function Rev({ p, sm, lead }: { p: Post; sm?: boolean; lead?: boolean }) {
   );
 }
 
-export function ReviewBlock({ title = "Reviews", posts, tabs, more, filler }: { title?: string; posts: Post[]; tabs: string[]; more?: string[]; filler?: Post[] }) {
+// `ad` is the Expert Reviews ad card (Section G): it takes the top of the left column, like in the Montelo template
+export function ReviewBlock({ title = "Reviews", posts, tabs, more, filler, ad }: { title?: string; posts: Post[]; tabs: string[]; more?: string[]; filler?: Post[]; ad?: ReactNode }) {
   const [t, setT] = useState("All");
   const picked = posts.filter((p) => (p.brand ?? p.sub) === t);
   const list = t === "All" ? posts : filler && picked.length ? [picked[0], ...filler] : picked;
@@ -46,7 +47,7 @@ export function ReviewBlock({ title = "Reviews", posts, tabs, more, filler }: { 
       <Head title={title} tabs={tabs} more={more} t={t} setT={setT} />
       {big ? (
         <div className="rgrid">
-          <div className="rleft">{rest.slice(0, 2).map((p) => <Rev key={p.slug} p={p} sm />)}</div>
+          <div className="rleft">{ad}{rest.slice(0, 2).map((p) => <Rev key={p.slug} p={p} sm />)}</div>
           <div>
             <Rev p={big} lead />
             <div className="rlist">
