@@ -1,55 +1,85 @@
-# Fastest Tesla (Next.js + Payload CMS + MongoDB)
+# Fastest Tesla
 
-    # 1. put your MongoDB connection string in .env  (DATABASE_URI=mongodb+srv://...)
-    npm install
-    npm run seed     # creates the collections, an admin user and one sample post
-    npm run dev
+A car-news website with a built-in CMS. The public site is built with **Next.js 15** and **React 19**, the content lives in **MongoDB**, and editing is done through **Payload CMS 3** (Lexical rich-text editor). There is also a custom dashboard at `/dashboard` for day-to-day management (posts, categories, media, ads, users, permissions, settings).
 
-- Site:  http://localhost:3000
-- CMS:   http://localhost:3000/admin   (seed login: admin@example.com / change-me-123, change it!)
+## Tech stack
 
-## How it fits together
+| Layer | Tool |
+| --- | --- |
+| Frontend | Next.js 15 (App Router), React 19, TypeScript |
+| CMS / admin | Payload CMS 3.94 + Lexical editor |
+| Database | MongoDB (Atlas recommended) via `@payloadcms/db-mongodb` |
+| Images | `sharp` |
 
-    CMS admin (/admin)  ->  Payload  ->  MongoDB  ->  lib/cms.ts  ->  site pages
+## Features
 
-- `payload.config.ts` - CMS + MongoDB connection (`DATABASE_URI` in `.env`).
-- `collections/Posts.ts` - the blog post fields (title, slug, category, author, excerpt, cover image, rich text, tags...).
-- `lib/cms.ts` - reads *published* posts from the database and converts them to the shapes your components use.
-- `app/(frontend)/page.tsx` and `app/(frontend)/post/[slug]/page.tsx` - show CMS posts first, then the built-in demo content.
-- Pages render on request (`force-dynamic`), so a post you publish appears immediately. Drafts never show on the site.
+- Blog posts written in the CMS, with draft / publish workflow (drafts never appear on the site)
+- Homepage hero slider, Auto News block with category tabs, Recently News feed, Trending
+- Categories managed from the database
+- Ad system with 4 ad positions (HTML, banner, video and native formats) and click tracking
+- Site settings global
+- Role-based access: **Admin**, **Editor**, **Author**
+- Two admin UIs: standard Payload editor at `/admin`, custom dashboard at `/dashboard` (dark by default, light theme toggle)
 
-## Writing a blog post
-/admin -> Posts -> Create New -> fill in, then press **Publish** (Save Draft keeps it hidden).
-New posts appear in the hero slider, Auto News block (+ the tab for their category), Recently News feed and Trending.
-The demo posts in `data/posts.ts` still work; delete them whenever you want the CMS to be the only source.
+## Requirements
 
-## MongoDB Atlas setup (mongodb.com)
-1. Create a free cluster, then **Database Access** -> add a user + password.
-2. **Network Access** -> allow your IP (`0.0.0.0/0` only for testing / serverless hosts).
-3. **Connect -> Drivers** -> copy the `mongodb+srv://...` string into `DATABASE_URI` in `.env`.
-   Add the database name before the `?` (e.g. `.../fastest-tesla?retryWrites=true...`).
-4. `npm run seed`, `npm run dev`, open /admin.
+- Node.js 18.20+ or 20+
+- A MongoDB database (a free MongoDB Atlas cluster works fine)
 
-## Going live
-Set `DATABASE_URI` and a new `PAYLOAD_SECRET` as environment variables on your host.
-Uploaded images go to `./media`; on serverless hosts add Payload's S3/Vercel Blob storage plugin.
+## Getting started
 
-## Dashboard (v2)
-- `/admin` now opens a custom **Overview** page (post totals, drafts, published, recent posts).
-- Sidebar: Dashboard, Posts, Media, Users, "View Website".
-- Posts list columns: Title, Status, Author, Views, Published At (with search).
-- Post fields: **Featured** (tick to show the post in the hero slider and Trending list) and **Views**.
-- Homepage rule: unticked posts appear only in Auto News and Recently News; the hero slider and Trending keep your original demo posts.
+```bash
+# 1. Clone and install
+git clone <your-repo-url>
+cd fastest-tesla
+npm install
 
-## Dashboard (v3)
+# 2. Create your environment file
+cp .env.example .env
+# then edit .env: set DATABASE_URI and PAYLOAD_SECRET
 
-A custom dashboard now lives at **/dashboard** (same layout as the Montelo / Cockpit recordings). The normal Payload editor stays at **/admin** and is used for writing posts, uploading media and inviting users.
+# 3. Seed the database (admin user, categories, ad positions, site settings, 1 sample post)
+npm run seed
 
-After updating:
+# 4. (Optional) copy the built-in demo posts into the database
+npm run import:existing
 
-1. `npm install`
-2. `npm run seed` (creates the 4 ad positions and the site settings, safe to run again)
-3. `npm run dev`, open http://localhost:3000/dashboard and sign in with your admin account.
+# 5. Run it
+npm run dev
+```
 
-Dark is the default; the sun button in the top bar switches to the light (Cockpit) look.
-Existing users keep full admin rights. New users start as "Author": change their role in /admin → Users.
+| URL | What |
+| --- | --- |
+| http://localhost:3000 | Public website |
+| http://localhost:3000/dashboard | Custom dashboard |
+| http://localhost:3000/admin | Payload admin (write posts, upload media, manage users) |
+
+Default seed login is `admin@example.com` / `change-me-123`. 
+
+
+
+## Project structure
+
+```
+app/
+  (frontend)/     public site (home, post/[slug], category/[slug])
+  (payload)/      Payload admin + REST/GraphQL API
+  (dashboard)/    custom dashboard (/dashboard/*)
+  api/ads/track/  ad click/impression tracking
+collections/      Posts, Categories, Media, Users, Ads
+globals/          SiteSettings
+components/       site, admin and dashboard UI components
+lib/              CMS queries, access control (roles), ads and category helpers
+data/             built-in demo posts and articles
+scripts/          seed, import and image scripts
+public/images/    static site images
+media/            CMS uploads (git-ignored)
+payload.config.ts Payload + MongoDB configuration
+```
+
+
+## Writing a post
+
+Go to `/admin` → Posts → Create New, fill it in and press **Publish** (Save Draft keeps it hidden). Published posts appear in the Auto News block, the Recently News feed and the category tabs. Tick **Featured** to show a post in the hero slider and Trending. Pages render on request, so a published post shows up immediately.
+
+
