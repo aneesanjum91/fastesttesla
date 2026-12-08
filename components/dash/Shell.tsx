@@ -16,12 +16,6 @@ export default function Shell({ children, initial, email }: { children: React.Re
   const [closed, setClosed] = useState(false)
   const [menu, setMenu] = useState(false)
   const on = (h: string) => (h === '/dashboard' ? path === h : path.startsWith(h))
-  const toggleTheme = () => {
-    const el = document.documentElement
-    const next = el.dataset.theme === 'light' ? 'dark' : 'light'
-    el.dataset.theme = next
-    try { localStorage.setItem('ft-dash-theme', next) } catch {}
-  }
   return (
     <div className={closed ? 'd-app d-app--closed' : 'd-app'}>
       <aside className="d-side">
@@ -40,8 +34,7 @@ export default function Shell({ children, initial, email }: { children: React.Re
           <form className="d-search" onSubmit={(e) => { e.preventDefault(); const q = new FormData(e.currentTarget).get('q'); router.push('/dashboard/posts?q=' + encodeURIComponent(String(q || ''))) }}>
             <I n="search" /><input name="q" placeholder="Search..." />
           </form>
-          <button className="d-iconbtn d-theme" aria-label="Switch light / dark" onClick={toggleTheme}><I n="sun" /></button>
-          <div className="d-avatar-wrap">
+          <div className="d-avatar-wrap" style={{ marginLeft: 'auto' }}>
             <button className="d-avatar" onClick={() => setMenu(!menu)} aria-label="Account">{initial}</button>
             {menu && (
               <div className="d-pop" onMouseLeave={() => setMenu(false)}>

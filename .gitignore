@@ -19,7 +19,7 @@ dist/
 !.env.example
 
 # User-uploaded CMS media (stored in ./media, lives in your host/storage, not in git)
-media/
+/media/
 
 # Logs
 *.log

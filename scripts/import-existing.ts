@@ -56,7 +56,7 @@ async function media(orig: string | undefined, alt: string) {
   const src = sharper(orig)
   if (mediaCache.has(src)) return mediaCache.get(src)
   try {
-    const doc = await (payload as any).create({ collection: 'media', data: { alt: alt || 'Fastest Tesla' }, filePath: path.join(PUBLIC, src) })
+    const doc = await (payload as any).create({ collection: 'media', data: { alt: alt || 'Fastest Tesla', source: 'import' }, filePath: path.join(PUBLIC, src) })
     mediaCache.set(src, doc.id)
     return doc.id as number | string
   } catch (e) {

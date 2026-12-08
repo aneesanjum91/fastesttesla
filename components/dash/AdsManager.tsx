@@ -19,7 +19,11 @@ const FORMATS: [string, string][] = [['html', 'HTML / script code'], ['banner', 
 const FMT_TAG: Record<string, string> = { html: 'html format', banner: '🖼 Image banner', video: '🎬 Direct video', native: '📰 Native Feed Ad' }
 type Form = Omit<AdInput, 'id'>
 const toForm = (a: AdRow): Form => ({ format: a.format, snippet: a.snippet, mediaUrl: a.mediaUrl, clickUrl: a.clickUrl, enabled: a.enabled, native: { ...a.native }, sizes: { ...a.sizes }, showLabel: a.showLabel, labelText: a.labelText, showClose: a.showClose })
-const n = (x: number) => x.toLocaleString('en-US')
+const TEMPLATES: [string, string][] = [
+  ['Clickable image banner', '<a href="https://example.com" target="_blank" rel="noopener sponsored"><img src="https://example.com/banner.jpg" alt="Advertisement" style="display:block;max-width:100%;height:auto"></a>'],
+  ['Text call-to-action', '<a href="https://example.com" target="_blank" rel="noopener sponsored" style="display:flex;align-items:center;justify-content:center;height:100%;min-height:60px;background:#0f172a;color:#fff;font:600 16px Arial,sans-serif;text-decoration:none;border-radius:8px;padding:12px">Your offer here — tap to learn more →</a>'],
+  ['Google AdSense tag', '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>\n<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="0000000000" data-ad-format="auto"></ins>\n<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>'],
+]
 export type Override = { slotId: string; enabled: boolean; snippet: string }
 export type ArticleRow = { id: string; title: string; slug: string; date: string; overrides: Override[] }
 const TABS: [string, string][] = [['homepage', 'Homepage'], ['article', 'Article Page'], ['category', 'Category Page'], ['static', 'Static/Legal Pages']]
@@ -40,6 +44,7 @@ export default function AdsManager({ ads, articles, canEdit, toggle, save, remov
   const [msg, setMsg] = useState('')
   const [edit, setEdit] = useState<AdRow | null>(null)
   const [form, setForm] = useState<Form | null>(null)
+  const [etab, setEtab] = useState<'code' | 'media'>('code')
   const [preview, setPreview] = useState<AdRow | null>(null)
   const [art, setArt] = useState<ArticleRow | null>(null)
   const [ov, setOv] = useState<Record<string, Override>>({})
@@ -49,7 +54,6 @@ export default function AdsManager({ ads, articles, canEdit, toggle, save, remov
   const label = TABS.find((t) => t[0] === tab)![1]
   const inTab = ads.filter((a) => a.page === tab)
   const configured = inTab.filter((a) => isConfigured(a)).length
-  const tot = ads.reduce((t, a) => ({ i: t.i + a.impressions, c: t.c + a.clicks }), { i: 0, c: 0 })
   const shown = inTab.filter((a) => `${a.name} ${a.description} ${a.slotId}`.toLowerCase().includes(q.toLowerCase()))
   const articleSlots = ads.filter((a) => a.page === 'article')
   const withOv = articles.filter((a) => a.overrides.length).length
@@ -58,7 +62,7 @@ export default function AdsManager({ ads, articles, canEdit, toggle, save, remov
   const cur = Math.min(page, pages - 1)
 
   const done = (r: Res, ok: string) => { if (!r.ok) return setErr(r.error || 'Failed'); setMsg(ok); setEdit(null); setArt(null); router.refresh() }
-  const openEdit = (a: AdRow) => { setErr(''); setEdit(a); setForm(toForm(a)) }
+  const openEdit = (a: AdRow) => { setErr(''); setEdit(a); setForm(toForm(a)); setEtab(a.format === 'html' ? 'code' : 'media') }
   const openArt = (a: ArticleRow) => {
     setErr(''); setArt(a)
     setOv(Object.fromEntries(articleSlots.map((s) => [s.slotId, a.overrides.find((o) => o.slotId === s.slotId) || { slotId: s.slotId, enabled: true, snippet: '' }])))
@@ -95,19 +99,16 @@ export default function AdsManager({ ads, articles, canEdit, toggle, save, remov
 
       {tab !== 'article' && (
         <>
-          {tab !== 'article' && tot.i > 0 && <p className="d-stats-line">All ads so far: {n(tot.i)} impressions, {n(tot.c)} clicks (CTR {((tot.c / tot.i) * 100).toFixed(1)}%)</p>}
       <p className="d-muted">Ad placements on {label === 'Homepage' ? 'the main homepage' : label === 'Category Page' ? 'category listing pages' : `the ${label.toLowerCase()}`}</p>
           {shown.length === 0 && <div className="d-card d-empty">No ad positions here yet. Add one with “Add ad position”.</div>}
           {shown.map((a) => {
             const on = isConfigured(a)
-            const ctr = a.impressions ? ((a.clicks / a.impressions) * 100).toFixed(1) : '0.0'
             return (
               <div className={on ? 'd-ad' : 'd-ad d-ad--off'} key={a.id}>
                 <div className="d-ad__top"><h3>{a.name}</h3>
                   {on ? <span className={a.enabled ? 'd-pill d-pill--ok2' : 'd-pill'}>{a.enabled ? 'Enabled' : 'Disabled'}</span> : <span className="d-pill d-pill--none">Not Configured</span>}</div>
                 {a.description && <p>{a.description}</p>}
-                {on ? <><span className={`d-tag ${a.format === 'native' ? 'd-tag--native' : ''}`}>{FMT_TAG[a.format] || 'html format'}</span>
-                  <p className="d-stats-line">👁 {n(a.impressions)} impressions · 🖱 {n(a.clicks)} clicks · CTR {ctr}%{a.showClose ? ` · ✕ ${n(a.closes)} closed` : ''}</p></> : <p className="d-muted">No ad configured</p>}
+                {on ? <span className={`d-tag ${a.format === 'native' ? 'd-tag--native' : ''}`}>{FMT_TAG[a.format] || 'html format'}</span> : <p className="d-muted">No ad snippet configured</p>}
                 <div className="d-ad__row">
                   {on ? <label className="d-switch"><input type="checkbox" checked={a.enabled} disabled={!canEdit || pending} onChange={() => flip(a)} /><i /> Visible on website</label> : <span />}
                   <div className="d-ad__btns">
@@ -133,10 +134,19 @@ export default function AdsManager({ ads, articles, canEdit, toggle, save, remov
             if (!isConfigured(form)) return setErr(form.format === 'native' ? 'Add a title for the native ad.' : form.format === 'html' ? 'Paste the ad code first.' : 'Add the image / video URL first.')
             start(async () => done(await save({ id: edit.id, ...form }), 'Ad saved'))
           }}>
-            <h2>{isConfigured(edit) ? 'Edit ad' : 'Add ad'}: {edit.name}</h2>
-            <p className="d-muted">Slot id: <code>{edit.slotId}</code></p>
-            <label>Ad type<select value={form.format} onChange={(e) => setForm({ ...form, format: e.target.value })}>{FORMATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-            {form.format === 'html' && <label>Ad code (HTML / script)<textarea rows={7} spellCheck={false} value={form.snippet} onChange={(e) => setForm({ ...form, snippet: e.target.value })} placeholder={'<a href="https://example.com"><img src="https://example.com/banner.jpg" alt="Banner" /></a>'} /></label>}
+            <h2>Configure Ad Position</h2>
+            <p className="d-muted">{edit.name} · slot id <code>{edit.slotId}</code></p>
+            <div className="d-etabs">
+              <button type="button" className={etab === 'code' ? 'on' : ''} onClick={() => { setEtab('code'); setForm({ ...form, format: 'html' }) }}>&lt;&gt; Custom Code &amp; Templates</button>
+              <button type="button" className={etab === 'media' ? 'on' : ''} onClick={() => { setEtab('media'); setForm({ ...form, format: form.format === 'html' ? 'banner' : form.format }) }}>↑ Media Content</button>
+            </div>
+            {etab === 'media' && <label>Ad type<select value={form.format} onChange={(e) => setForm({ ...form, format: e.target.value })}>{FORMATS.filter(([k]) => k !== 'html').map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>}
+            {form.format === 'html' && (
+              <>
+                <label>Apply a template<select value="" onChange={(e) => { const t = TEMPLATES[Number(e.target.value)]; if (t) setForm({ ...form, snippet: t[1] }) }}><option value="" disabled>Choose an ad template...</option>{TEMPLATES.map(([l], i) => <option key={l} value={i}>{l}</option>)}</select></label>
+                <label>Ad code (HTML / script)<textarea rows={7} spellCheck={false} value={form.snippet} onChange={(e) => setForm({ ...form, snippet: e.target.value })} placeholder={'<!-- Paste your ad code here -->'} /></label>
+              </>
+            )}
             {(form.format === 'banner' || form.format === 'video') && <label>{form.format === 'banner' ? 'Image URL' : 'Video URL (mp4)'}<input value={form.mediaUrl} onChange={(e) => setForm({ ...form, mediaUrl: e.target.value })} placeholder="https://… or /images/banner.jpg" /></label>}
             {form.format === 'native' && (
               <>

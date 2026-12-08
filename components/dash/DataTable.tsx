@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import { I } from './ui'
 
-export type Col = { key: string; label: string; type?: 'title' | 'pill' | 'color' | 'roles' | 'num' | 'text'; sort?: boolean }
+export type Col = { key: string; label: string; type?: 'title' | 'pill' | 'color' | 'roles' | 'num' | 'text' | 'person'; sort?: boolean }
 export type Row = Record<string, any> & { id: string }
 
 export function Toast({ text }: { text: string }) {
@@ -51,6 +51,7 @@ export default function DataTable({
       <td key={c.key}><Link className="d-t" href={r.edit || '#'}>{v}</Link>
         <small>{r.sub}{r.view && <> • <a href={r.view} target="_blank" rel="noopener noreferrer"><I n="eye" size={11} /> View</a></>}</small></td>)
     if (c.type === 'pill') return <td key={c.key}><span className={`d-pill ${String(v).toLowerCase() === 'published' || v === 'ACTIVE' ? 'd-pill--ok' : ''}`}>{v}</span></td>
+    if (c.type === 'person') return <td key={c.key}>{v}{r.you && <span className="d-you">You</span>}</td>
     if (c.type === 'color') return <td key={c.key}><span className="d-swatch"><i style={{ background: v }} />{v}</span></td>
     if (c.type === 'roles') return <td key={c.key}>{(v as string[]).map((x) => <span key={x} className={`d-role d-role--${x}`}>{x}</span>)}</td>
     return <td key={c.key} className={c.type === 'num' ? 'num' : ''}>{v ?? '—'}</td>

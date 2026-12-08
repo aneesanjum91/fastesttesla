@@ -7,8 +7,19 @@ export type AdDoc = {
   showLabel?: boolean | null; labelText?: string | null; showClose?: boolean | null
 }
 
+/**
+ * An ad saved with the default "html" format but with no code and a picture URL is really an image banner
+ * (older databases were seeded that way). Treat it as a banner everywhere so it shows Preview / Edit / Remove.
+ */
+export function normalizeAd<T extends Partial<AdDoc>>(a: T): T {
+  const html = !a.format || a.format === 'html'
+  if (html && !a.snippet?.trim() && a.mediaUrl?.trim()) return { ...a, format: 'banner' }
+  return a
+}
+
 /** An ad position counts as "configured" once its creative is filled in, whatever the format. */
-export function isConfigured(a: Partial<AdDoc>): boolean {
+export function isConfigured(input: Partial<AdDoc>): boolean {
+  const a = normalizeAd(input)
   switch (a.format) {
     case 'banner': case 'video': return !!a.mediaUrl?.trim()
     case 'native': return !!a.native?.title?.trim()

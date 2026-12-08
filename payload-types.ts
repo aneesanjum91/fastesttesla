@@ -210,6 +210,7 @@ export interface Post {
 export interface Media {
   id: string;
   alt: string;
+  source?: ('upload' | 'import') | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -479,6 +480,7 @@ export interface CategoriesSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  source?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

@@ -2,6 +2,7 @@
 import { getPayload } from 'payload'
 import config from '../payload.config'
 import { ensureCategories } from '../lib/seed-categories'
+import { isConfigured } from '../lib/ads'
 
 const text = (t: string, format = 0) => ({ type: 'text', version: 1, text: t, format, detail: 0, mode: 'normal', style: '' })
 const para = (...kids: object[]) => ({ type: 'paragraph', version: 1, direction: 'ltr', format: '', indent: 0, children: kids })
@@ -97,6 +98,8 @@ for (const a of ads) {
   if (a.name && doc.name !== a.name) patch.name = a.name
   if (a.description && doc.description !== a.description) patch.description = a.description
   if (a.mediaUrl && isOld(doc.mediaUrl)) patch.mediaUrl = a.mediaUrl
+  // positions created earlier kept the default "html" format with no code, so they showed as Not Configured: give them the sample's format
+  if (a.format && doc.format !== a.format && !isConfigured(doc)) patch.format = a.format
   if (a.native && isOld(doc.native?.image)) patch.native = a.native
   if (Object.keys(patch).length) { await (payload as any).update({ collection: 'ads', id: doc.id, data: patch }); console.log('Made-up sample ad for', a.slotId) }
 }

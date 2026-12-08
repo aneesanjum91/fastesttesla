@@ -14,7 +14,6 @@ export default async function DashLayout({ children }: { children: React.ReactNo
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" />
-        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('ft-dash-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}" }} />
       </head>
       <body>
         <Shell initial={(user.name || user.email || 'A').slice(0, 1).toUpperCase()} email={user.email}>{children}</Shell>

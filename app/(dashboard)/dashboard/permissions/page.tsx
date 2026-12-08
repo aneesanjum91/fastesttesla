@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { requireUser } from '@/lib/dash'
 import { PageHead } from '@/components/dash/ui'
 
@@ -18,10 +19,10 @@ export default async function Permissions() {
         <table className="d-tbl d-tbl--plain">
           <thead><tr><th>Permission</th><th className="c">Admin</th><th className="c">Editor</th><th className="c">Author</th></tr></thead>
           <tbody>{GROUPS.map(([g, rows]) => (
-            <>
-              <tr key={g} className="d-grp"><td colSpan={4}>{g}</td></tr>
+            <Fragment key={g}>
+              <tr className="d-grp"><td colSpan={4}>{g}</td></tr>
               {rows.map(([name, key, v]) => (<tr key={key}><td>{name}<small>{key}</small></td>{v.map((x, i) => <td key={i} className="c"><input type="checkbox" checked={x} readOnly disabled /></td>)}</tr>))}
-            </>))}
+            </Fragment>))}
           </tbody></table>
       </div>
     </>

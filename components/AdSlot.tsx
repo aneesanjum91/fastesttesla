@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import AdFrame from "./AdFrame";
-import { creativeHtml, isConfigured, parseSize, type AdDoc } from "@/lib/ads";
+import { creativeHtml, isConfigured, normalizeAd, parseSize, type AdDoc } from "@/lib/ads";
 
 // One component for every ad position on the site. The position is set up in Dashboard -> Ads Manager:
 //   format  HTML / script code (sandboxed frame), image banner, direct video, or native feed ad
@@ -35,7 +35,7 @@ async function adState(id: string, postSlug?: string): Promise<{ on: boolean; ad
     const o = post?.docs?.[0]?.adOverrides?.find((x: { slotId: string }) => x.slotId === id);
     if (o?.enabled === false) return { on: false, ad: null };
     if (o?.snippet?.trim()) return { on: true, ad: { ...ad, slotId: id, format: "html", snippet: o.snippet } };
-    return { on: true, ad: ad ?? null };
+    return { on: true, ad: ad ? normalizeAd(ad) : null };
   } catch {
     return { on: true, ad: null }; // database problem: keep the built-in ad visible
   }
