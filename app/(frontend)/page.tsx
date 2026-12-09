@@ -4,7 +4,8 @@ import Sidebar from "@/components/Sidebar";
 import Feed from "@/components/Feed";
 import NewsBlock from "@/components/NewsBlock";
 import VideosBlock from "@/components/VideosBlock";
-import { posts, heroPosts, bigPost, trioPosts, laShow, mercedesInterior, trendingMore, newsLead, videoLead, reviewLead, feedLead, feedPage2, feedPage3, feedPage4, feedPage5, racingLead, popularLead, newsTabs, latestTesla, racingTabs, reviewFiller, featSlides } from "@/data/posts";
+import { posts, newsTabs, latestTesla } from "@/data/posts";
+import { heroPosts, bigPost, trioPosts, featSlides, trendingPosts, videoLead, reviewLead, reviewFiller, reviewTabs, racingLead, racingTabs, racingTabNames, feedLead, feedPage2, feedPage3, feedPage4, feedPage5, popularLead } from "@/data/home";
 import Link from "next/link";
 import FeatureSlider from "@/components/FeatureSlider";
 import { bg } from "@/components/bg";
@@ -45,7 +46,7 @@ export default async function Home() {
   );
   const feat = bigPost;
   const trio = trioPosts;
-  const trending = merge(featured.slice(0, 2), [laShow, mercedesInterior, ...trendingMore], 5);
+  const trending = merge(featured.slice(0, 2), trendingPosts, 5);
   return (
     <>
       <div className="wrap"><AdSlot id="top-leaderboard" variant="wide" src="/images/ad-magwp-wide.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" /></div>
@@ -94,10 +95,10 @@ export default async function Home() {
       <div className="wrap"><AdSlot id="home-native-x" variant="native" src="/images/ads/sample-native.png" alt="Sponsored" /></div>
       <div className="wrap main m2">
         <div className="mcol">
-          <ReviewBlock title="Review" posts={reviewLead} tabs={["Audi", "BMW", "Ferrari", "Ford"]} more={["Honda", "Lamborghini", "Mercedes"]} filler={reviewFiller}
+          <ReviewBlock title="Review" posts={reviewLead} tabs={reviewTabs} filler={reviewFiller}
             ad={<AdSlot id="section-g-overlay" variant="box" className="ad-review" src="/images/ads/sample-380x480.png" alt="Sponsored" />} />
           <AdSlot id="between-review-racing" variant="wide" src="/images/ad-magwp-wide.jpg" alt="MagWP - Stunning Magazines, Blogs and Newspapers theme" />
-          <RacingBlock posts={racingLead} tabs={["F1", "NASCAR", "Rallying"]} tabData={racingTabs} />
+          <RacingBlock posts={racingLead} tabs={racingTabNames} tabData={racingTabs} />
           <AdSlot id="home-native-4" variant="native" src="/images/ads/sample-native.png" alt="Sponsored" />
           <Feed posts={posts} lead={feedL} page2={feedPage2} page3={feedPage3} page4={feedPage4} page5={feedPage5} />
           <AdSlot id="home-native-5" variant="native" src="/images/ads/sample-native.png" alt="Sponsored" />

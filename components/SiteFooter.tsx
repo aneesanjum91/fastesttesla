@@ -19,7 +19,7 @@ export default function SiteFooter({ tree }: { tree: Parent[] }) {
       <div className="wrap sf-cols">
         <div id="about">
           <h5><span>About</span> us</h5>
-          <p>Lommodo ligula eget dolor. Aenean massa.Cum sociis que penatibus et magnis dis parturient montes lorem, nascetur ridiculusmus. Donec quam felis, ultricies nec massa Cum sociis...</p>
+          <p>Fastest Tesla is a news and guides site for Tesla drivers and anyone thinking of becoming one. We cover the models, software updates, charging, prices and everyday ownership in plain language.</p>
           <div className="soc-c"><i>f</i><i>X</i><i>in</i><i>▶</i></div>
           <p><span className="acc">Fastest Tesla</span> | EV News &amp; Reviews. Prototype build.</p>
         </div>
