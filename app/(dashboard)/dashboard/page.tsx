@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { allPosts, fmt, requireUser } from '@/lib/dash'
 import { Btn, PageHead, Pill } from '@/components/dash/ui'
 import { Toast } from '@/components/dash/DataTable'
+import UploadMedia from '@/components/dash/UploadMedia'
 
 export default async function Overview() {
   const { payload } = await requireUser()
@@ -16,7 +17,7 @@ export default async function Overview() {
       <PageHead title="Overview" sub="Key metrics and the latest content updates.">
         <Btn href="/admin/collections/posts/create" kind="primary">Add New post</Btn>
         <Btn href="/dashboard/categories">Add New category</Btn>
-        <Btn href="/admin/collections/media/create">Upload media</Btn>
+        <UploadMedia label="Upload media" />
       </PageHead>
       <div className="d-stats">{stats.map(([l, v]) => <div className="d-card" key={l}><span>{l}</span><b>{v}</b></div>)}</div>
       <div className="d-card d-card--table">

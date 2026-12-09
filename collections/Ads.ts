@@ -59,6 +59,42 @@ export const Ads: CollectionConfig = {
         { name: 'mobile', type: 'text', admin: { placeholder: '320x50' } },
       ],
     },
+    // Dashboard -> Ads Manager -> Edit Ad -> Sizing: space around the ad on each device (the ad's own width/height is `sizes` above)
+    {
+      name: 'layout',
+      type: 'group',
+      label: 'Padding and margin per device',
+      admin: { description: 'Set from Ads Manager -> Edit Ad -> Sizing.' },
+      fields: [
+        { name: 'desktop', type: 'group', label: 'Desktop', fields: [
+          { name: 'padX', type: 'number', defaultValue: 0, min: 0, max: 80, label: 'Padding horizontal (px)' }, { name: 'padY', type: 'number', defaultValue: 0, min: 0, max: 80, label: 'Padding vertical (px)' },
+          { name: 'marginX', type: 'number', defaultValue: 0, min: 0, max: 80, label: 'Margin horizontal (px)' }, { name: 'marginY', type: 'number', defaultValue: 0, min: 0, max: 80, label: 'Margin vertical (px)' },
+        ] },
+        { name: 'tablet', type: 'group', label: 'Tablet', fields: [
+          { name: 'padX', type: 'number', defaultValue: 0, min: 0, max: 80, label: 'Padding horizontal (px)' }, { name: 'padY', type: 'number', defaultValue: 0, min: 0, max: 80, label: 'Padding vertical (px)' },
+          { name: 'marginX', type: 'number', defaultValue: 0, min: 0, max: 80, label: 'Margin horizontal (px)' }, { name: 'marginY', type: 'number', defaultValue: 0, min: 0, max: 80, label: 'Margin vertical (px)' },
+        ] },
+        { name: 'mobile', type: 'group', label: 'Mobile', fields: [
+          { name: 'padX', type: 'number', defaultValue: 0, min: 0, max: 80, label: 'Padding horizontal (px)' }, { name: 'padY', type: 'number', defaultValue: 0, min: 0, max: 80, label: 'Padding vertical (px)' },
+          { name: 'marginX', type: 'number', defaultValue: 0, min: 0, max: 80, label: 'Margin horizontal (px)' }, { name: 'marginY', type: 'number', defaultValue: 0, min: 0, max: 80, label: 'Margin vertical (px)' },
+        ] },
+      ],
+    },
+    // Dashboard -> Ads Manager -> Edit Ad -> Appearance
+    {
+      name: 'appearance',
+      type: 'group',
+      label: 'Appearance (border, background, shadow)',
+      admin: { description: 'Set from Ads Manager -> Edit Ad -> Appearance.' },
+      fields: [
+        { name: 'borderStyle', type: 'select', defaultValue: 'none', options: [{ label: 'None', value: 'none' }, { label: 'Solid', value: 'solid' }, { label: 'Dashed', value: 'dashed' }, { label: 'Dotted', value: 'dotted' }] },
+        { name: 'borderWidth', type: 'number', defaultValue: 0, min: 0, max: 12, label: 'Border width (px)' },
+        { name: 'borderColor', type: 'text', defaultValue: '#e5e5e5' },
+        { name: 'borderRadius', type: 'number', defaultValue: 0, min: 0, max: 60, label: 'Border radius (px)' },
+        { name: 'background', type: 'text', defaultValue: 'transparent', label: 'Background colour', admin: { description: 'transparent or a hex colour such as #ffffff' } },
+        { name: 'shadow', type: 'select', defaultValue: 'none', label: 'Box shadow', options: [{ label: 'None', value: 'none' }, { label: 'Small', value: 'sm' }, { label: 'Medium', value: 'md' }, { label: 'Large', value: 'lg' }] },
+      ],
+    },
     { name: 'showLabel', type: 'checkbox', defaultValue: true, label: 'Show "Advertisement" label' },
     { name: 'labelText', type: 'text', defaultValue: 'Advertisement' },
     { name: 'showClose', type: 'checkbox', defaultValue: false, label: 'Show a close button' },

@@ -1,5 +1,6 @@
 import { requireUser } from '@/lib/dash'
-import { Btn, PageHead } from '@/components/dash/ui'
+import { PageHead } from '@/components/dash/ui'
+import UploadMedia from '@/components/dash/UploadMedia'
 import MediaGrid from '@/components/dash/MediaGrid'
 
 export default async function Media() {
@@ -11,7 +12,7 @@ export default async function Media() {
   }))
   return (
     <>
-      <PageHead title="Media Library" sub="Manage your images, videos, and ad creatives."><Btn href="/admin/collections/media/create" kind="primary">↑ Upload New File</Btn></PageHead>
+      <PageHead title="Media Library" sub="Manage your images, videos, and ad creatives."><UploadMedia label="↑ Upload New File" primary /></PageHead>
       <MediaGrid items={items} />
     </>
   )

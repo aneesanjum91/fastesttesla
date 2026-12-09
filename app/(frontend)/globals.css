@@ -517,3 +517,11 @@ footer.sf{background:#0a0f14;color:#9aa6b1;padding:0}
 /* ads inside the story text */
 .art-body .art-inline-ad{margin:28px 0;clear:both}
 .art-body .art-inline-ad .ad-in{width:100%}
+
+/* per-ad padding / margin from Dashboard -> Ads Manager -> Edit Ad -> Sizing (only present when set) */
+.ad.ad-pad,.ad.ad-mar{--px:var(--dpx,0);--py:var(--dpy,0);--mx:var(--dmx,0);--my:var(--dmy,0)}
+@media(max-width:1024px){.ad.ad-pad,.ad.ad-mar{--px:var(--tpx,0);--py:var(--tpy,0);--mx:var(--tmx,0);--my:var(--tmy,0)}}
+@media(max-width:600px){.ad.ad-pad,.ad.ad-mar{--px:var(--mpx,0);--py:var(--mpy,0);--mx:var(--mmx,0);--my:var(--mmy,0)}}
+.ad.ad-pad .ad-in{padding:calc(var(--py)*1px) calc(var(--px)*1px)}
+.ad.ad-mar{margin-top:calc(var(--my)*1px);margin-bottom:calc(var(--my)*1px)}
+.ad.ad-mar:not(.ad-side):not(.ad-sticky){margin-left:calc(var(--mx)*1px);margin-right:calc(var(--mx)*1px)}

@@ -322,6 +322,43 @@ export interface Ad {
     tablet?: string | null;
     mobile?: string | null;
   };
+  /**
+   * Set from Ads Manager -> Edit Ad -> Sizing.
+   */
+  layout?: {
+    desktop?: {
+      padX?: number | null;
+      padY?: number | null;
+      marginX?: number | null;
+      marginY?: number | null;
+    };
+    tablet?: {
+      padX?: number | null;
+      padY?: number | null;
+      marginX?: number | null;
+      marginY?: number | null;
+    };
+    mobile?: {
+      padX?: number | null;
+      padY?: number | null;
+      marginX?: number | null;
+      marginY?: number | null;
+    };
+  };
+  /**
+   * Set from Ads Manager -> Edit Ad -> Appearance.
+   */
+  appearance?: {
+    borderStyle?: ('none' | 'solid' | 'dashed' | 'dotted') | null;
+    borderWidth?: number | null;
+    borderColor?: string | null;
+    borderRadius?: number | null;
+    /**
+     * transparent or a hex colour such as #ffffff
+     */
+    background?: string | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg') | null;
+  };
   showLabel?: boolean | null;
   labelText?: string | null;
   showClose?: boolean | null;
@@ -549,6 +586,44 @@ export interface AdsSelect<T extends boolean = true> {
         desktop?: T;
         tablet?: T;
         mobile?: T;
+      };
+  layout?:
+    | T
+    | {
+        desktop?:
+          | T
+          | {
+              padX?: T;
+              padY?: T;
+              marginX?: T;
+              marginY?: T;
+            };
+        tablet?:
+          | T
+          | {
+              padX?: T;
+              padY?: T;
+              marginX?: T;
+              marginY?: T;
+            };
+        mobile?:
+          | T
+          | {
+              padX?: T;
+              padY?: T;
+              marginX?: T;
+              marginY?: T;
+            };
+      };
+  appearance?:
+    | T
+    | {
+        borderStyle?: T;
+        borderWidth?: T;
+        borderColor?: T;
+        borderRadius?: T;
+        background?: T;
+        shadow?: T;
       };
   showLabel?: T;
   labelText?: T;

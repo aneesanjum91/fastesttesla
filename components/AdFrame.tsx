@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 
 // Wraps one ad: adds the "Advertisement" label and an optional close button, and reports
 // impressions (50% visible), clicks and closes to /api/ads/track.
-export default function AdFrame({ slotId, label, closable, track, className, style, children }: {
-  slotId: string; label?: string; closable?: boolean; track: boolean; className: string; style?: React.CSSProperties; children: React.ReactNode
+export default function AdFrame({ slotId, label, closable, track, className, style, innerStyle, children }: {
+  slotId: string; label?: string; closable?: boolean; track: boolean; className: string; style?: React.CSSProperties; innerStyle?: React.CSSProperties; children: React.ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [gone, setGone] = useState(false)
@@ -24,7 +24,7 @@ export default function AdFrame({ slotId, label, closable, track, className, sty
   if (gone) return null
   return (
     <div ref={ref} className={className} style={style} data-ad-slot={slotId} onClick={(e) => { if ((e.target as HTMLElement).closest('a')) send('click') }}>
-      <div className="ad-in">
+      <div className="ad-in" style={innerStyle}>
         {label && <span className="ad-label">{label}</span>}
         {closable && <button type="button" className="ad-close" aria-label="Close ad" onClick={() => { send('close'); setGone(true) }}>×</button>}
         {children}

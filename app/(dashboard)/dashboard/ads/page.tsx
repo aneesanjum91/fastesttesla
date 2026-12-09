@@ -1,6 +1,6 @@
 import { allPosts, fmtDate, requireUser } from '@/lib/dash'
 import { hasRole } from '@/lib/access'
-import { normalizeAd } from '@/lib/ads'
+import { cleanAppearance, cleanLayout, normalizeAd } from '@/lib/ads'
 import { PageHead } from '@/components/dash/ui'
 import AdsManager from '@/components/dash/AdsManager'
 import { removeAdCode, saveAd, saveArticleOverrides, setAdEnabled } from '../../actions'
@@ -16,6 +16,7 @@ export default async function Ads() {
     enabled: a.enabled !== false, snippet: a.snippet || '', mediaUrl: a.mediaUrl || '', clickUrl: a.clickUrl || '',
     native: { title: a.native?.title || '', excerpt: a.native?.excerpt || '', image: a.native?.image || '', sponsorName: a.native?.sponsorName || '', sponsorLabel: a.native?.sponsorLabel || 'Sponsored' },
     sizes: { desktop: a.sizes?.desktop || '', tablet: a.sizes?.tablet || '', mobile: a.sizes?.mobile || '' },
+    layout: cleanLayout(a.layout), appearance: cleanAppearance(a.appearance),
     showLabel: a.showLabel !== false, labelText: a.labelText || 'Advertisement', showClose: !!a.showClose,
     impressions: a.stats?.impressions || 0, clicks: a.stats?.clicks || 0, closes: a.stats?.closes || 0,
   } })

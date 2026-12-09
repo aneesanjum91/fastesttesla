@@ -5,7 +5,8 @@ import { useState, useTransition } from 'react'
 import { I } from './ui'
 import { Toast } from './DataTable'
 import AdPreview from './AdPreview'
-import { isConfigured } from '@/lib/ads'
+import AdEditor from './AdEditor'
+import { isConfigured, type AdAppearance, type AdSpacing, type Device } from '@/lib/ads'
 import type { AdInput } from '@/app/(dashboard)/actions'
 
 type Res = { ok: boolean; error?: string }
@@ -14,16 +15,9 @@ export type AdRow = {
   native: { title: string; excerpt: string; image: string; sponsorName: string; sponsorLabel: string }
   sizes: { desktop: string; tablet: string; mobile: string }
   showLabel: boolean; labelText: string; showClose: boolean; impressions: number; clicks: number; closes: number
+  layout: Record<Device, AdSpacing>; appearance: AdAppearance
 }
-const FORMATS: [string, string][] = [['html', 'HTML / script code'], ['banner', 'Image banner'], ['video', 'Direct video'], ['native', 'Native feed ad']]
 const FMT_TAG: Record<string, string> = { html: 'html format', banner: '🖼 Image banner', video: '🎬 Direct video', native: '📰 Native Feed Ad' }
-type Form = Omit<AdInput, 'id'>
-const toForm = (a: AdRow): Form => ({ format: a.format, snippet: a.snippet, mediaUrl: a.mediaUrl, clickUrl: a.clickUrl, enabled: a.enabled, native: { ...a.native }, sizes: { ...a.sizes }, showLabel: a.showLabel, labelText: a.labelText, showClose: a.showClose })
-const TEMPLATES: [string, string][] = [
-  ['Clickable image banner', '<a href="https://example.com" target="_blank" rel="noopener sponsored"><img src="https://example.com/banner.jpg" alt="Advertisement" style="display:block;max-width:100%;height:auto"></a>'],
-  ['Text call-to-action', '<a href="https://example.com" target="_blank" rel="noopener sponsored" style="display:flex;align-items:center;justify-content:center;height:100%;min-height:60px;background:#0f172a;color:#fff;font:600 16px Arial,sans-serif;text-decoration:none;border-radius:8px;padding:12px">Your offer here — tap to learn more →</a>'],
-  ['Google AdSense tag', '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>\n<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="0000000000" data-ad-format="auto"></ins>\n<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>'],
-]
 export type Override = { slotId: string; enabled: boolean; snippet: string }
 export type ArticleRow = { id: string; title: string; slug: string; date: string; overrides: Override[] }
 const TABS: [string, string][] = [['homepage', 'Homepage'], ['article', 'Article Page'], ['category', 'Category Page'], ['static', 'Static/Legal Pages']]
@@ -43,8 +37,6 @@ export default function AdsManager({ ads, articles, canEdit, toggle, save, remov
   const [page, setPage] = useState(0)
   const [msg, setMsg] = useState('')
   const [edit, setEdit] = useState<AdRow | null>(null)
-  const [form, setForm] = useState<Form | null>(null)
-  const [etab, setEtab] = useState<'code' | 'media'>('code')
   const [preview, setPreview] = useState<AdRow | null>(null)
   const [art, setArt] = useState<ArticleRow | null>(null)
   const [ov, setOv] = useState<Record<string, Override>>({})
@@ -62,7 +54,7 @@ export default function AdsManager({ ads, articles, canEdit, toggle, save, remov
   const cur = Math.min(page, pages - 1)
 
   const done = (r: Res, ok: string) => { if (!r.ok) return setErr(r.error || 'Failed'); setMsg(ok); setEdit(null); setArt(null); router.refresh() }
-  const openEdit = (a: AdRow) => { setErr(''); setEdit(a); setForm(toForm(a)); setEtab(a.format === 'html' ? 'code' : 'media') }
+  const openEdit = (a: AdRow) => { setErr(''); setEdit(a) }
   const openArt = (a: ArticleRow) => {
     setErr(''); setArt(a)
     setOv(Object.fromEntries(articleSlots.map((s) => [s.slotId, a.overrides.find((o) => o.slotId === s.slotId) || { slotId: s.slotId, enabled: true, snippet: '' }])))
@@ -127,52 +119,9 @@ export default function AdsManager({ ads, articles, canEdit, toggle, save, remov
         </>
       )}
 
-      {edit && form && (
-        <div className="d-modal" onMouseDown={(e) => { if (e.target === e.currentTarget) setEdit(null) }}>
-          <form className="d-dialog d-dialog--wide" onSubmit={(e) => {
-            e.preventDefault()
-            if (!isConfigured(form)) return setErr(form.format === 'native' ? 'Add a title for the native ad.' : form.format === 'html' ? 'Paste the ad code first.' : 'Add the image / video URL first.')
-            start(async () => done(await save({ id: edit.id, ...form }), 'Ad saved'))
-          }}>
-            <h2>Configure Ad Position</h2>
-            <p className="d-muted">{edit.name} · slot id <code>{edit.slotId}</code></p>
-            <div className="d-etabs">
-              <button type="button" className={etab === 'code' ? 'on' : ''} onClick={() => { setEtab('code'); setForm({ ...form, format: 'html' }) }}>&lt;&gt; Custom Code &amp; Templates</button>
-              <button type="button" className={etab === 'media' ? 'on' : ''} onClick={() => { setEtab('media'); setForm({ ...form, format: form.format === 'html' ? 'banner' : form.format }) }}>↑ Media Content</button>
-            </div>
-            {etab === 'media' && <label>Ad type<select value={form.format} onChange={(e) => setForm({ ...form, format: e.target.value })}>{FORMATS.filter(([k]) => k !== 'html').map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>}
-            {form.format === 'html' && (
-              <>
-                <label>Apply a template<select value="" onChange={(e) => { const t = TEMPLATES[Number(e.target.value)]; if (t) setForm({ ...form, snippet: t[1] }) }}><option value="" disabled>Choose an ad template...</option>{TEMPLATES.map(([l], i) => <option key={l} value={i}>{l}</option>)}</select></label>
-                <label>Ad code (HTML / script)<textarea rows={7} spellCheck={false} value={form.snippet} onChange={(e) => setForm({ ...form, snippet: e.target.value })} placeholder={'<!-- Paste your ad code here -->'} /></label>
-              </>
-            )}
-            {(form.format === 'banner' || form.format === 'video') && <label>{form.format === 'banner' ? 'Image URL' : 'Video URL (mp4)'}<input value={form.mediaUrl} onChange={(e) => setForm({ ...form, mediaUrl: e.target.value })} placeholder="https://… or /images/banner.jpg" /></label>}
-            {form.format === 'native' && (
-              <>
-                <label>Title<input value={form.native.title} onChange={(e) => setForm({ ...form, native: { ...form.native, title: e.target.value } })} /></label>
-                <label>Excerpt<textarea rows={2} value={form.native.excerpt} onChange={(e) => setForm({ ...form, native: { ...form.native, excerpt: e.target.value } })} /></label>
-                <label>Image URL<input value={form.native.image} onChange={(e) => setForm({ ...form, native: { ...form.native, image: e.target.value } })} /></label>
-                <div className="d-two"><label>Sponsor name<input value={form.native.sponsorName} onChange={(e) => setForm({ ...form, native: { ...form.native, sponsorName: e.target.value } })} /></label>
-                  <label>Sponsor label<input value={form.native.sponsorLabel} onChange={(e) => setForm({ ...form, native: { ...form.native, sponsorLabel: e.target.value } })} /></label></div>
-              </>
-            )}
-            {form.format !== 'html' && <label>Click-through URL<input value={form.clickUrl} onChange={(e) => setForm({ ...form, clickUrl: e.target.value })} placeholder="https://advertiser.com/landing" /></label>}
-            <div className="d-fieldrow"><span>Size per device (width x height)</span>
-              <div className="d-three">
-                {(['desktop', 'tablet', 'mobile'] as const).map((k) => <label key={k}>{k[0].toUpperCase() + k.slice(1)}<input value={form.sizes[k]} onChange={(e) => setForm({ ...form, sizes: { ...form.sizes, [k]: e.target.value } })} placeholder={k === 'desktop' ? '728x90' : k === 'tablet' ? '468x60' : '320x50'} /></label>)}
-              </div></div>
-            <div className="d-two">
-              <label className="d-switch"><input type="checkbox" checked={form.showLabel} onChange={(e) => setForm({ ...form, showLabel: e.target.checked })} /><i /> Show label</label>
-              {form.showLabel && <label>Label text<input value={form.labelText} onChange={(e) => setForm({ ...form, labelText: e.target.value })} /></label>}
-            </div>
-            <label className="d-switch"><input type="checkbox" checked={form.showClose} onChange={(e) => setForm({ ...form, showClose: e.target.checked })} /><i /> Visitors can close this ad</label>
-            <label className="d-switch"><input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /><i /> Visible on website</label>
-            <small>Ad code runs in a sandboxed frame, so it cannot change the site.</small>
-            {err && <p className="d-err">{err}</p>}
-            <div className="d-dialog__foot"><button type="button" className="d-btn" onClick={() => setEdit(null)}>Cancel</button><button className="d-btn d-btn--primary" disabled={pending}>{pending ? 'Saving…' : 'Save ad'}</button></div>
-          </form>
-        </div>
+      {edit && (
+        <AdEditor key={edit.id} ad={edit} error={err} pending={pending} onClose={() => setEdit(null)}
+          onSave={(f) => start(async () => done(await save({ id: edit.id, ...f }), 'Ad saved'))} />
       )}
 
       {preview && <AdPreview ad={preview} onClose={() => setPreview(null)} />}

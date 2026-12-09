@@ -2,6 +2,7 @@
 import crypto from 'crypto'
 import { revalidatePath } from 'next/cache'
 import { requireUser, slugify } from '@/lib/dash'
+import { cleanAppearance, cleanLayout, type AdAppearance, type AdSpacing, type Device } from '@/lib/ads'
 
 type R = { ok: boolean; error?: string; token?: string }
 const run = async (fn: () => Promise<any>, path: string): Promise<R> => {
@@ -79,6 +80,7 @@ export type AdInput = {
   native: { title: string; excerpt: string; image: string; sponsorName: string; sponsorLabel: string }
   sizes: { desktop: string; tablet: string; mobile: string }
   showLabel: boolean; labelText: string; showClose: boolean
+  layout: Record<Device, AdSpacing>; appearance: AdAppearance
 }
 export async function saveAd(i: AdInput): Promise<R> {
   const { payload, user } = await requireUser('admin', 'editor')
@@ -88,6 +90,7 @@ export async function saveAd(i: AdInput): Promise<R> {
       format: ['html', 'banner', 'video', 'native'].includes(i.format) ? i.format : 'html',
       snippet: i.snippet.trim(), mediaUrl: i.mediaUrl.trim(), clickUrl: i.clickUrl.trim(), enabled: i.enabled,
       native: i.native, sizes: i.sizes, showLabel: i.showLabel, labelText: i.labelText.trim() || 'Advertisement', showClose: i.showClose,
+      layout: cleanLayout(i.layout), appearance: cleanAppearance(i.appearance),
     },
   }), '/dashboard/ads')
 }

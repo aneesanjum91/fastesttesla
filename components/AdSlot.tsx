@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import AdFrame from "./AdFrame";
-import { creativeHtml, isConfigured, normalizeAd, parseSize, type AdDoc } from "@/lib/ads";
+import { appearanceCss, cleanLayout, creativeHtml, hasSpacing, isConfigured, normalizeAd, parseSize, type AdDoc } from "@/lib/ads";
 
 // One component for every ad position on the site. The position is set up in Dashboard -> Ads Manager:
 //   format  HTML / script code (sandboxed frame), image banner, direct video, or native feed ad
@@ -50,6 +50,16 @@ const dims = (ad: Partial<AdDoc>) => {
   return v as CSSProperties;
 };
 
+// padding / margin per device from Ads Manager -> Edit Ad -> Sizing, as CSS variables (globals.css picks the right device)
+const spacing = (ad: Partial<AdDoc>) => {
+  const l = cleanLayout(ad.layout);
+  const v: Record<string, number> = {};
+  for (const [k, p] of [["d", "desktop"], ["t", "tablet"], ["m", "mobile"]] as const) {
+    v[`--${k}px`] = l[p].padX; v[`--${k}py`] = l[p].padY; v[`--${k}mx`] = l[p].marginX; v[`--${k}my`] = l[p].marginY;
+  }
+  return { vars: v as CSSProperties, pad: hasSpacing(l, ["padX", "padY"]), mar: hasSpacing(l, ["marginX", "marginY"]) };
+};
+
 export default async function AdSlot({
   id, variant, src, alt, href, className = "", style, postSlug, hideIfEmpty = false,
 }: {
@@ -88,11 +98,15 @@ export default async function AdSlot({
   }
 
   const sized = live && ad ? dims(ad) : undefined;
+  const sp = live && ad ? spacing(ad) : null;
+  const look = live && ad ? appearanceCss(ad.appearance) : undefined; // border / background / shadow from Edit Ad -> Appearance
   return (
     <AdFrame
       slotId={id} track={live} closable={live ? !!ad?.showClose : variant === "sticky"}
       label={live && ad?.showLabel !== false ? ad?.labelText || "Advertisement" : undefined}
-      className={`ad ad-${variant} ${sized ? "ad-sized" : ""} ${className}`.trim()} style={{ ...style, ...sized }}
+      className={`ad ad-${variant} ${sized ? "ad-sized" : ""} ${sp?.pad ? "ad-pad" : ""} ${sp?.mar ? "ad-mar" : ""} ${className}`.replace(/\s+/g, " ").trim()}
+      style={{ ...style, ...sized, ...(sp?.pad || sp?.mar ? sp.vars : {}) }}
+      innerStyle={look && Object.keys(look).length ? (look as CSSProperties) : undefined}
     >
       {body}
     </AdFrame>
