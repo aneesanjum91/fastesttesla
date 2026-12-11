@@ -19,7 +19,8 @@ const email = process.env.SEED_EMAIL || 'admin@example.com'
 const password = process.env.SEED_PASSWORD || 'change-me-123'
 const users = await payload.find({ collection: 'users', where: { email: { equals: email } }, limit: 1 })
 if (!users.docs.length) {
-  await payload.create({ collection: 'users', data: { email, password } })
+  // FIX: the first user must be an admin, otherwise a fresh install has nobody who can manage users, ads, categories or settings
+  await payload.create({ collection: 'users', data: { email, password, roles: ['admin'] } })
   console.log(`Created admin user ${email} / ${password}  (change this password!)`)
 }
 

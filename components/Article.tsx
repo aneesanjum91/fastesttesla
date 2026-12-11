@@ -11,13 +11,23 @@ import { laShow, mercedesInterior, trendingMore, feedLead } from "@/data/posts";
 import type { Post } from "@/data/posts";
 import type { Article as ArticleData, Block, Teaser } from "@/data/articles";
 
+// FIX: only http(s), mailto, same-site paths and #anchors are allowed as links.
+// Anything else (javascript:, data:, vbscript:, ...) is shown as plain text instead of a clickable link.
+const safeLink = (h: string) => {
+  const t = h.trim();
+  return /^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(t) ? t : null;
+};
+
 // **bold** and [text](href) inside a string
 function inline(s: string): ReactNode[] {
   return s.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).filter(Boolean).map((part, i) => {
     const b = part.match(/^\*\*(.+)\*\*$/);
     if (b) return <strong key={i}>{b[1]}</strong>;
     const l = part.match(/^\[(.+)\]\((.+)\)$/);
-    if (l) return <a key={i} href={l[2]}>{l[1]}</a>;
+    if (l) {
+      const href = safeLink(l[2]);
+      return href ? <a key={i} href={href} rel="noopener noreferrer">{l[1]}</a> : <span key={i}>{l[1]}</span>;
+    }
     return part;
   });
 }

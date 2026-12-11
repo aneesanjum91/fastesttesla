@@ -6,7 +6,7 @@ import AdsManager from '@/components/dash/AdsManager'
 import { removeAdCode, saveAd, saveArticleOverrides, setAdEnabled } from '../../actions'
 
 export default async function Ads() {
-  const { payload, user } = await requireUser()
+  const { payload, user } = await requireUser('admin', 'editor')
   const [r, posts] = await Promise.all([
     payload.find({ collection: 'ads', limit: 200, depth: 0, pagination: false, sort: 'createdAt' }),
     allPosts(payload),

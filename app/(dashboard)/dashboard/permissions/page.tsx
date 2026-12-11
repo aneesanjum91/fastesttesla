@@ -11,7 +11,7 @@ const GROUPS: [string, [string, string, boolean[]][]][] = [
   ['System Config', [['Edit Site Settings', 'site-settings.update', [true, true, false]], ['Invite / Remove Users', 'users.create', [true, false, false]], ['Assign Roles', 'users.roles', [true, false, false]]]],
 ]
 export default async function Permissions() {
-  await requireUser()
+  const { payload, user } = await requireUser('admin', 'editor')
   return (
     <>
       <PageHead title="Permissions" sub="What each role can do. Assign roles to people on the Users page." icon="shield" />

@@ -207,3 +207,13 @@ export async function getCmsArticle(slug: string, extras: Post[]): Promise<{ pos
   };
   return { post, article };
 }
+
+/** Adds 1 to a post's view counter. Direct $inc, so no new version is created. Never throws. */
+export async function bumpViews(slug: string) {
+  try {
+    const payload = (await getPayload({ config })) as any;
+    await payload.db.collections["posts"].updateOne({ slug }, { $inc: { views: 1 } });
+  } catch (e) {
+    console.error("[cms] views not counted:", e);
+  }
+}

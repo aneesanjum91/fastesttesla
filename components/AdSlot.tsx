@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import AdFrame from "./AdFrame";
-import { appearanceCss, cleanLayout, creativeHtml, hasSpacing, isConfigured, normalizeAd, parseSize, type AdDoc } from "@/lib/ads";
+import { appearanceCss, cleanLayout, creativeHtml, hasSpacing, isConfigured, normalizeAd, parseSize, safeHref, type AdDoc } from "@/lib/ads";
 
 // One component for every ad position on the site. The position is set up in Dashboard -> Ads Manager:
 //   format  HTML / script code (sandboxed frame), image banner, direct video, or native feed ad
@@ -73,11 +73,13 @@ export default async function AdSlot({
 
   let body: React.ReactNode;
   if (live && ad) {
+    // every URL an editor can type goes through safeHref(): only http(s) and site-relative links survive (no javascript:, data:, ...)
     if (ad.format === "native") {
       const n = ad.native || {};
+      const nImg = safeHref(n.image);
       body = (
-        <a className="ad-native" href={ad.clickUrl || "#"} target="_blank" rel="noopener noreferrer sponsored">
-          {n.image && <img src={n.image} alt="" />}
+        <a className="ad-native" href={safeHref(ad.clickUrl) || "#"} target="_blank" rel="noopener noreferrer sponsored">
+          {nImg && <img src={nImg} alt="" />}
           <span className="ad-native__t"><small>{n.sponsorLabel || "Sponsored"}{n.sponsorName ? ` · ${n.sponsorName}` : ""}</small><b>{n.title}</b>{n.excerpt && <em>{n.excerpt}</em>}</span>
         </a>
       );
@@ -86,11 +88,13 @@ export default async function AdSlot({
       const doc = `<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>html,body{margin:0;overflow:hidden;background:transparent}</style></head><body>${creativeHtml(ad)}</body></html>`;
       body = <iframe className="ad-frame" title={alt} loading="lazy" srcDoc={doc} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" />;
     } else if (ad.format === "video") {
-      const v = <video className="ad-creative" src={ad.mediaUrl || ""} autoPlay muted loop playsInline />;
-      body = ad.clickUrl ? <a href={ad.clickUrl} target="_blank" rel="noopener noreferrer sponsored">{v}</a> : v;
+      const click = safeHref(ad.clickUrl);
+      const v = <video className="ad-creative" src={safeHref(ad.mediaUrl)} autoPlay muted loop playsInline />;
+      body = click ? <a href={click} target="_blank" rel="noopener noreferrer sponsored">{v}</a> : v;
     } else {
-      const img = <img className="ad-creative" src={ad.mediaUrl || ""} alt={alt} />;
-      body = ad.clickUrl ? <a href={ad.clickUrl} target="_blank" rel="noopener noreferrer sponsored" aria-label={alt}>{img}</a> : img;
+      const click = safeHref(ad.clickUrl);
+      const img = <img className="ad-creative" src={safeHref(ad.mediaUrl)} alt={alt} />;
+      body = click ? <a href={click} target="_blank" rel="noopener noreferrer sponsored" aria-label={alt}>{img}</a> : img;
     }
   } else {
     const img = src ? <img src={src} alt={alt} /> : <span className="ad-ph"><b>Ad slot</b><i>{id}</i><small>{SIZES[variant]}</small></span>;

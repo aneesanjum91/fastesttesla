@@ -9,7 +9,9 @@ export const Ads: CollectionConfig = {
     group: 'Menu', useAsTitle: 'name', defaultColumns: ['name', 'page', 'enabled'],
     components: { beforeListTable: ['/components/admin/AdsTabs#default'], views: { list: { Component: '/components/admin/ListRedirect#AdsList' } } },
   },
-  access: { read: () => true, create: isEditor, update: isEditor, delete: isEditor },
+  // FIX: read was open to everyone (ad code, click URLs and stats were public at /api/ads).
+  // The website itself reads ads through the server-side local API, which bypasses this rule, so the site is not affected.
+  access: { read: ({ req }) => Boolean(req.user), create: isEditor, update: isEditor, delete: isEditor },
   fields: [
     { name: 'name', type: 'text', required: true },
     { name: 'slotId', type: 'text', required: true, unique: true, admin: { description: 'Must match an <AdSlot id="…"> on the site, e.g. sticky-footer.' } },

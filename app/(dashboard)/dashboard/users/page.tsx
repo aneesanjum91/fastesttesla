@@ -5,7 +5,7 @@ import DataTable from '@/components/dash/DataTable'
 import { deleteDoc } from '../../actions'
 
 export default async function Users() {
-  const { payload, user } = await requireUser()
+  const { payload, user } = await requireUser('admin', 'editor') // FIX: authors are redirected to /dashboard
   const r = await payload.find({ collection: 'users', limit: 200, depth: 0, pagination: false, overrideAccess: true })
   const rows = r.docs.map((u: any) => ({ id: String(u.id), name: u.name || u.email.split('@')[0], email: u.email, roles: rolesOf(u), status: 'ACTIVE', you: String(u.id) === String(user.id), edit: `/admin/collections/users/${u.id}` }))
   return (

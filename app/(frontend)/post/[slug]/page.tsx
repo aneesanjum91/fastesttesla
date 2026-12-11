@@ -4,7 +4,7 @@ import Card from "@/components/Card";
 import { posts, allPosts } from "@/data/posts";
 import { articles } from "@/data/articles";
 import Article from "@/components/Article";
-import { getCmsArticle } from "@/lib/cms";
+import { getCmsArticle, bumpViews } from "@/lib/cms";
 
 // Posts come from the database, so render on request.
 export const dynamic = "force-dynamic";
@@ -14,7 +14,10 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   // 1) A post written in the CMS?
   const fromCms = await getCmsArticle(slug, allPosts);
-  if (fromCms) return <Article post={fromCms.post} a={fromCms.article} />;
+  if (fromCms) {
+    await bumpViews(slug); // adds 1 to the post's view counter (shown in the dashboard)
+    return <Article post={fromCms.post} a={fromCms.article} />;
+  }
 
   // 2) Otherwise fall back to the built-in demo stories
   const p = allPosts.find((x) => x.slug === slug);

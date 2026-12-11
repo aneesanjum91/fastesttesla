@@ -10,7 +10,9 @@
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts",
-    "import:existing": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/import-existing.ts"
+    "import:existing": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/import-existing.ts",
+    "test:unit": "vitest run",
+    "test:api": "python3 tests/api/run_all.py"
   },
   "dependencies": {
     "@payloadcms/db-mongodb": "3.94.2",
@@ -30,6 +32,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "5.7.3"
+    "typescript": "5.7.3",
+    "vitest": "^2.1.9"
   }
 }
